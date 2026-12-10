@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+
+<!-- 姓名：曹炳宇 | 学号：24002120309 | 时间：2026-12-09 | 大模型：Kimi-K3.1-Pro -->
+<!--
+  航旅纵横仿站 - 后台管理 / 数据仪表盘
+  作者：曹炳宇   学号：24002120309
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>后台管理 - 航旅纵横 | caobingyu</title>
+  <link rel="stylesheet" href="css/cby_style.css">
+</head>
+<body>
+  <div class="cby_page cby_page--admin">
+
+    <!-- 顶部管理导航 -->
+    <header class="cby_admin_nav">
+      <span class="cby_admin_nav__brand">航旅纵横 · 管理后台</span>
+      <a class="cby_admin_nav__link" href="index.html">返回前台</a>
+      <span style="margin-left:auto;color:#94a3b8;font-size:13px">管理员：caobingyu</span>
+    </header>
+
+    <div class="cby_admin_wrap">
+      <!-- 侧边栏 -->
+      <aside class="cby_admin_side">
+        <a class="cby_admin_side__item cby_admin_side__item--active" href="#" data-panel="dashboard">📊 数据概览</a>
+        <a class="cby_admin_side__item" href="#" data-panel="flights">✈️ 航班管理</a>
+        <a class="cby_admin_side__item" href="#" data-panel="trains">🚄 火车管理</a>
+        <a class="cby_admin_side__item" href="#" data-panel="orders">📦 订单管理</a>
+        <a class="cby_admin_side__item" href="#" data-panel="users">👤 用户管理</a>
+      </aside>
+
+      <!-- 主内容区 -->
+      <main class="cby_admin_main">
+
+        <!-- 面板1：数据概览 -->
+        <section class="cby_admin_panel" id="panel-dashboard">
+          <div class="cby_admin_panel__head">
+            <h2>数据概览</h2>
+            <div class="cby_admin_refresh">
+              <select id="cby_dash_days" class="cby_admin_select">
+                <option value="7">近7天</option>
+                <option value="14">近14天</option>
+                <option value="30">近30天</option>
+              </select>
+              <button id="cby_dash_refresh" class="cby_admin_btn">刷新数据</button>
+            </div>
+          </div>
+
+          <!-- 统计卡片 -->
+          <div class="cby_admin_stats cby_admin_stats--six">
+            <div class="cby_stat">
+              <div class="cby_stat__num" id="cby_stat_users">--</div>
+              <div class="cby_stat__label">注册用户</div>
+            </div>
+            <div class="cby_stat">
+              <div class="cby_stat__num" id="cby_stat_flights">--</div>
+              <div class="cby_stat__label">航班总数</div>
+            </div>
+            <div class="cby_stat">
+              <div class="cby_stat__num" id="cby_stat_orders">--</div>
+              <div class="cby_stat__label">订单总数</div>
+            </div>
+            <div class="cby_stat">
+              <div class="cby_stat__num" id="cby_stat_revenue">--</div>
+              <div class="cby_stat__label">订单总额(¥)</div>
+            </div>
+            <div class="cby_stat cby_stat--accent">
+              <div class="cby_stat__num" id="cby_stat_today_orders">--</div>
+              <div class="cby_stat__label">今日订单</div>
+            </div>
+            <div class="cby_stat cby_stat--accent">
+              <div class="cby_stat__num" id="cby_stat_today_revenue">--</div>
+              <div class="cby_stat__label">今日营收(¥)</div>
+            </div>
+          </div>
+
+          <!-- 趋势图 + 状态分布 -->
+          <div class="cby_dash_grid">
+            <div class="cby_card cby_dash_card">
+              <div class="cby_card__title">订单趋势</div>
+              <div id="cby_trend_chart" class="cby_trend_chart"></div>
+              <div id="cby_trend_labels" class="cby_trend_labels"></div>
+            </div>
+
+            <div class="cby_card cby_dash_card">
+              <div class="cby_card__title">订单状态分布</div>
+              <div class="cby_donut_wrap">
+                <svg id="cby_order_donut" class="cby_donut" viewBox="0 0 120 120"></svg>
+                <div id="cby_order_legend" class="cby_donut_legend"></div>
+              </div>
+            </div>
+
+            <div class="cby_card cby_dash_card">
+              <div class="cby_card__title">航班状态分布</div>
+              <div class="cby_donut_wrap">
+                <svg id="cby_flight_donut" class="cby_donut" viewBox="0 0 120 120"></svg>
+                <div id="cby_flight_legend" class="cby_donut_legend"></div>
+              </div>
+            </div>
+
+            <div class="cby_card cby_dash_card">
+              <div class="cby_card__title">热门航线 TOP5</div>
+              <div id="cby_top_routes" class="cby_top_routes"></div>
+            </div>
+          </div>
+
+          <!-- 最新订单 -->
+          <div class="cby_card" style="margin:0">
+            <div class="cby_card__title">最新订单</div>
+            <table class="cby_table">
+              <thead>
+                <tr>
+                  <th>订单号</th><th>用户</th><th>类型</th><th>行程</th>
+                  <th>乘客</th><th>金额</th><th>状态</th><th>时间</th>
+                </tr>
+              </thead>
+              <tbody id="cby_recent_tbody">
+                <tr><td colspan="8" style="text-align:center;color:#999">加载中...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 面板2：航班管理 -->
+        <section class="cby_admin_panel" id="panel-flights" style="display:none">
+          <div class="cby_admin_panel__head">
+            <h2>航班管理</h2>
+            <button class="cby_admin_btn cby_admin_btn--add" data-type="flight">+ 添加航班</button>
+          </div>
+          <table class="cby_table">
+            <thead>
+              <tr>
+                <th>ID</th><th>航班号</th><th>航司</th><th>出发</th><th>到达</th>
+                <th>时刻</th><th>价格</th><th>状态</th><th>准点率</th><th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="cby_admin_tbody">
+              <tr><td colspan="10" style="text-align:center;color:#999">加载中...</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- 面板3：火车管理 -->
+        <section class="cby_admin_panel" id="panel-trains" style="display:none">
+          <div class="cby_admin_panel__head">
+            <h2>火车管理</h2>
+            <button class="cby_admin_btn cby_admin_btn--add" data-type="train">+ 添加火车</button>
+          </div>
+          <table class="cby_table">
+            <thead>
+              <tr>
+                <th>ID</th><th>车次</th><th>出发</th><th>到达</th><th>时刻</th>
+                <th>历时</th><th>席别</th><th>价格</th><th>状态</th><th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="cby_trains_tbody">
+              <tr><td colspan="10" style="text-align:center;color:#999">加载中...</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- 面板4：订单管理 -->
+        <section class="cby_admin_panel" id="panel-orders" style="display:none">
+          <div class="cby_admin_panel__head">
+            <h2>订单管理</h2>
+            <button class="cby_admin_btn cby_admin_btn--add" data-type="order">+ 添加订单</button>
+          </div>
+          <table class="cby_table">
+            <thead>
+              <tr>
+                <th>ID</th><th>用户ID</th><th>类型</th><th>关联ID</th><th>行程</th>
+                <th>乘客</th><th>金额</th><th>状态</th><th>下单时间</th><th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="cby_orders_tbody">
+              <tr><td colspan="10" style="text-align:center;color:#999">加载中...</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- 面板5：用户管理 -->
+        <section class="cby_admin_panel" id="panel-users" style="display:none">
+          <div class="cby_admin_panel__head">
+            <h2>用户管理</h2>
+            <button class="cby_admin_btn cby_admin_btn--add" data-type="user">+ 添加用户</button>
+          </div>
+          <table class="cby_table">
+            <thead>
+              <tr><th>ID</th><th>账号</th><th>昵称</th><th>手机号</th><th>等级</th><th>注册时间</th><th>操作</th></tr>
+            </thead>
+            <tbody id="cby_users_tbody">
+              <tr><td colspan="7" style="text-align:center;color:#999">加载中...</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- 添加数据模态框 -->
+  <div id="cby_modal_mask" class="cby_modal_mask" style="display:none">
+    <div class="cby_modal">
+      <div class="cby_modal__head">
+        <span id="cby_modal_title">添加数据</span>
+        <button id="cby_modal_close" class="cby_modal__close">×</button>
+      </div>
+      <form id="cby_modal_form" class="cby_modal__body"></form>
+      <div class="cby_modal__foot">
+        <button id="cby_modal_cancel" class="cby_admin_btn cby_admin_btn--plain">取消</button>
+        <button id="cby_modal_submit" class="cby_admin_btn">确定添加</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/cby_common.js"></script>
+  <script src="js/cby_admin.js"></script>
+</body>
+</html>

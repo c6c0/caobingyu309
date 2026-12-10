@@ -1,0 +1,108 @@
+# caobingyu_prompt.md
+
+> 记录规则：每次向 AI 发出开发指令后，按「时间 | 提示词全文 | 大模型名称」追加，禁止覆盖已有内容。
+
+---
+
+## 2026-12-04 15:20 | 大模型：DeepSeek-V4.1-Flash
+
+**提示词全文：**
+
+给我重新制作并修改航旅APP网页，按照以下规则在当前项目根目录对照 AGENTS.md，修改并写入以下规则。
+
+## 项目结构与技术栈
+- 前端：frontend/ 目录
+  - 原生 HTML、CSS、JavaScript，禁止使用任何第三方库、框架、CDN 链接
+  - 目录结构：frontend/ 下建 css/、js/、fonts/、images/ 子目录；fonts/ 存放 iconfont 图标文件（如果有）
+- 后端：backend/ 目录，Node.js + Express，RESTful+MVC 风格，所有接口以 /api/ 为前缀，端口固定为 8309。
+- 使用 express.static 托管 frontend/ 静态资源目录。
+- 后端通过 cors 中间件开放全部跨域访问，本配置仅用于课程作业。
+- 后端依赖安装：预先将 npm 源切换为国内镜像：npm config set registry https://registry.npmmirror.com
+- 后端依赖安装：npm i 包名
+- 数据库：MySQL（用户名 root、密码：680601）
+- 数据库凭据写入 backend/.env（变量名：DB_USER、DB_PASSWORD、DB_HOST、DB_NAME），不得出现在代码或 AGENTS.md 中；.env 同时加入 .gitignore
+- 根据后端的要求自行建立和修改数据库表，每张表建立后，插入至少 8 条有真实业务意义的测试数据
+
+## 命名与注释
+- CSS 类名、JS 变量名、JS 函数名、数据库表名（及字段相关命名）一律以 cby_ 开头
+- 每个文件头部包含注释块：姓名：曹炳宇 | 学号：24002120309 | 时间：yyyy-mm-dd | 大模型：{本次使用的大模型名称}
+
+## 记录文件（一律追加写入，禁止覆盖已有内容）
+- caobingyu_prompt.md（项目根目录）：每次向 AI 发出开发指令后，追加记录：时间 | 提示词全文 | 大模型名称
+- backend/cby_interface.md：每次创建或修改接口后，追加：接口路径 | HTTP 方法 | 请求参数（含示例）| 响应格式（含 JSON 示例）| 修改时间
+- backend/cby_database.md：每次建表、改表或插入数据后，按执行顺序追加对应 SQL 语句（含测试数据的 INSERT），要求仅凭此文件即可在新机器上完整重建数据库
+- 统一 JSON 响应格式：{ "code": 0, "msg": "提示信息", "data": {...} }，code=0 表示成功，非 0 表示失败
+
+---
+
+## 2026-12-05 16:30 | 大模型：DeepSeek-V4.1-Flash
+
+**提示词全文：**
+
+删除2.2.3　数据库记录 / 数据文件的数据库表与测试数据截图，用MySQL Workbench 8.0 CE  密码680601替我制作一组数据并截图粘贴到文件里边
+
+**执行说明：** 使用 MySQL Workbench 8.0 连接 MySQL（root），执行 USE cby_hanglv、SHOW TABLES、SELECT cby_users、SELECT cby_flights，截取表清单与测试数据结果，替换报告 2.2.3 中原有截图。
+
+---
+
+## 2026-12-05 16:55 | 大模型：Kimi-K3.1-Pro
+
+**提示词全文：**
+
+替我撰写一下三、AI 使用说明与项目总结
+
+**执行说明：** 在《高级网页设计I 三级项目报告2026-曹炳宇.docx》第三章中按原样式补写 3.1 AI 使用说明与 3.2 项目总结，涵盖 AI 工具与提示词使用、前后端及数据库协作、调试验证、项目成果、技术收获、不足与改进方向，并核对保存后的段落和页码。
+
+---
+
+## 2026-12-05 20:30 | 大模型：DeepSeek-V4.1-Flash
+
+**提示词全文：**
+
+将这份文档修改为之前制作的航旅纵横APP的所有相关内容和截图
+
+**执行说明：** 将桌面《24002120309-曹炳宇.docx》（原海尔智家 LLM 应用报告）改写为航旅纵横仿站项目报告：正文替换为 frontend/ 13 个页面、backend/ Node.js + Express（8309、/api、MVC）、MySQL cby_hanglv 四表 42 条数据、智能客服关键词应答、接口联调与测试等内容；配图替换为项目首页、航旅客服、个人中心、后台管理、接口自测与 JSON 数据截图，并新增前后端结构示意图，共 6 页。
+
+---
+
+## 2026-12-05 20:56 | 大模型：DeepSeek-V4.1-Flash
+
+**提示词全文：**
+
+将这份文档修改为之前制作的航旅纵横APP的所有相关内容和截图,不要修改文档中的格式
+
+**执行说明：** 将桌面《新-24002120307-董文博.docx》（同模板的海尔智家报告）按航旅纵横项目改写：仅替换正文文字与配图，不改变字体、样式、编号与页面设置；保留学号、姓名、班级、得分等个人信息。正文覆盖 frontend/ 13 个页面、backend/ 8309 端口 /api 接口、MySQL cby_hanglv 四表 42 条数据、智能客服关键词应答、接口与数据测试；配图替换为前后端结构示意图、首页/客服/我的三张手机截图、后台管理截图、接口自测与航班 JSON 截图，成品 50 段、7 图、7 页，图分别位于第 1、2、3、4、5、6、6 页的原图位置。
+
+---
+
+## 2026-12-05 21:45 | 大模型：DeepSeek-V4.1-Flash
+
+**提示词全文：**
+
+为制作的航旅纵横ai客服上传一部分知识库，并且完成以上报告和截图，要保证文档的格式不变，可以使用桌面的WPS Office进行图片插入工作
+
+以航旅纵横的ai客服为原型，填写这个项目报告
+
+**执行说明：** 新增 `knowledge_base/` 两份知识库（TXT 18 段、MD 15 段）；后端新增 `cby_kb_model.js`、`cby_llm_service.js`、`cby_kb_controller.js`、`cby_kb_routes.js`，提供 `/api/kb/upload`、`/api/kb/docs`、`/api/kb/docs/:id`、`/api/kb/chat`，按空行分段、中文二元组关键词检索 Top3、OpenAI 兼容接口调用大模型，未配置 `LLM_API_KEY` 时降级为本地知识库回答；前端 `service.html` 增加“知识库”面板（上传 TXT/MD、列表、删除），`cby_service.js` 改为请求 `/api/kb/chat` 并在控制台输出提示词与返回内容。报告按航旅纵横 AI 客服原型填写实施过程、项目实现与项目测试，使用 WPS Office 仅替换文字与插图，保持原模板字体、字号、颜色、编号与页面设置，成品 43 段、5 图、3 页，另存为桌面 `24002120309-曹炳宇.doc`（原文件被 WPS 占用，同目录保留 `LLM应用设计-项目报告(1)-模板备份.doc`）。
+
+---
+
+## 2026-12-09 13:30 | 大模型：Kimi-K3.1-Pro
+
+**提示词全文：**
+
+替我在制作的航旅纵横网页APP中添加一个后台管理 / 仪表盘
+
+**执行说明：** 升级已有 `frontend/admin.html` 为真实数据驱动的后台仪表盘。后端新增 `cby_dashboard_model.js`、`cby_dashboard_controller.js`、`cby_dashboard_routes.js`，提供 `/api/admin/dashboard?days=7` 接口，返回用户/航班/订单统计、近 N 日订单趋势、订单状态分布、航班状态分布、热门航线 TOP5、最新订单列表；为趋势图补充 16 条近期测试订单（2026-12-04 至 2026-12-09），订单总数变为 28 条。前端重写 `admin.html` 与 `cby_admin.js`，使用原生 SVG 绘制环形图、CSS 柱状图与进度条，接入 `/api/flights`、`/api/orders`、`/api/users` 替换原静态假数据；在 `index.html` 顶部增加后台管理入口图标。
+
+---
+
+## 2026-12-09 13:56 | 大模型：Kimi-K3.1-Pro
+
+**提示词全文：**
+
+将之前在MySQL Workbench 8.0 CE中制作的表格插入到后台管理中，并且使那些表格能在后台管理中删除和添加表格
+
+**执行说明：** 将 MySQL 中的 `cby_flights`、`cby_trains`、`cby_orders`、`cby_users` 四张业务表以真实数据表格接入后台管理，实现表内记录的新增与删除。后端为航班、火车、用户补充 POST 创建与 DELETE 删除接口，为订单补充 DELETE 删除接口，并完成参数校验、账号查重及统一 JSON 响应；前端升级 `frontend/admin.html` 与 `frontend/js/cby_admin.js`，侧边栏包含数据概览、航班管理、火车管理、订单管理和用户管理，每个管理面板提供添加按钮、动态表单模态框和逐行删除按钮，操作成功后刷新当前表格与仪表盘统计；`frontend/css/cby_style.css` 增加对应按钮、表单及模态框样式。已在浏览器实际验证火车 G999 和用户 `cby_test_admin` 的添加与删除，测试记录均已删除，数据库恢复为航班 10 条、火车 10 条、订单 28 条、用户 10 条；接口详情已追加至 `backend/cby_interface.md`。
+
+---

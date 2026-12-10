@@ -1,0 +1,13 @@
+# 依赖与本地环境
+node_modules/
+backend/node_modules/
+
+# 数据库凭据（禁止提交）
+backend/.env
+
+# 截图与临时产物
+.screenshots/
+*.log
+
+# 知识库运行时上传数据
+backend/cby_kb_data/

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+
+<!-- 姓名：曹炳宇 | 学号：24002120309 | 时间：2026-12-04 | 大模型：DeepSeek-V4.1-Flash -->
+<!--
+  航旅纵横仿站 - 航旅客服（在线智能客服）
+  作者：曹炳宇   学号：24002120309
+  入口：我的页右上角「客服」耳机图标
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>航旅客服 - 航旅纵横 | caobingyu</title>
+  <link rel="stylesheet" href="css/cby_style.css">
+</head>
+<body>
+  <div class="cby_cs_page">
+
+    <!-- 顶部 -->
+    <header class="cby_cs_header">
+      <a class="cby_cs_header__back" href="mine.html" aria-label="返回">
+        <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+      </a>
+      <div class="cby_cs_header__title">航旅客服</div>
+      <button type="button" class="cby_cs_header__kb" id="cby_cs_kb_btn">知识库</button>
+    </header>
+
+    <!-- 会话区（消息由 JS 渲染） -->
+    <main class="cby_cs_main" id="cby_cs_main">
+      <div class="cby_cs_tip">已加载全部历史消息</div>
+      <div class="cby_cs_time" id="cby_cs_time">2026.11.28 20:52</div>
+    </main>
+
+    <!-- 底部：业务切换 + 输入 -->
+    <div class="cby_cs_bottom">
+      <div class="cby_cs_chips">
+        <button type="button" class="cby_cs_chip" id="cby_cs_switch">
+          <svg viewBox="0 0 24 24"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></svg>
+          切换业务
+        </button>
+        <button type="button" class="cby_cs_chip" id="cby_cs_order">订单咨询</button>
+      </div>
+      <form class="cby_cs_input" id="cby_cs_form" autocomplete="off">
+        <input type="text" id="cby_cs_input" placeholder="请描述您想咨询的问题" maxlength="100">
+        <button type="submit" class="cby_cs_send" aria-label="发送">
+          <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 更换其他咨询业务 -->
+  <div class="cby_cs_mask" id="cby_cs_mask"></div>
+  <div class="cby_cs_sheet" id="cby_cs_sheet">
+    <div class="cby_cs_sheet__head">
+      更换其他咨询业务
+      <button type="button" class="cby_cs_sheet__close" id="cby_cs_close" aria-label="关闭">
+        <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </div>
+    <div class="cby_cs_sheet__grid" id="cby_cs_grid"></div>
+  </div>
+
+  <!-- 知识库上传 -->
+  <div class="cby_cs_mask" id="cby_cs_kb_mask"></div>
+  <div class="cby_cs_sheet cby_cs_kb_sheet" id="cby_cs_kb_sheet">
+    <div class="cby_cs_sheet__head">
+      航旅客服知识库
+      <button type="button" class="cby_cs_sheet__close" id="cby_cs_kb_close" aria-label="关闭">
+        <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </div>
+    <div class="cby_cs_kb_upload">
+      <input type="file" id="cby_cs_kb_file" accept=".txt,.md,.markdown" hidden>
+      <button type="button" class="cby_cs_kb_pick" id="cby_cs_kb_pick">选择 TXT / MD 文件</button>
+      <div class="cby_cs_kb_filename" id="cby_cs_kb_filename">未选择文件</div>
+      <button type="button" class="cby_cs_kb_submit" id="cby_cs_kb_submit">上传到知识库</button>
+    </div>
+    <div class="cby_cs_kb_tip">上传后立即参与智能客服检索与大模型回答</div>
+    <div class="cby_cs_kb_list" id="cby_cs_kb_list"></div>
+  </div>
+
+  <script src="js/cby_common.js"></script>
+  <script src="js/cby_service.js"></script>
+</body>
+</html>

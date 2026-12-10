@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+
+<!-- 姓名：曹炳宇 | 学号：24002120309 | 时间：2026-12-09 | 大模型：Kimi-K3.1-Pro -->
+<!--
+  航旅纵横仿站 - 行程页
+  未登录时仅显示锁定层；登录后按当前用户查询订单并关联航班、火车数据
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>行程 - 航旅纵横 | caobingyu</title>
+  <link rel="stylesheet" href="css/cby_style.css">
+  <style>
+    body { background: #edf3f7; }
+    .cby_trip_app { max-width: 480px; min-height: 100vh; margin: 0 auto; background: linear-gradient(180deg, #dcecf7 0, #f3f6f9 260px); }
+    .cby_trip_app[hidden], .cby_trip_lock[hidden], .cby_trip_menu[hidden], .cby_trip_add[hidden] { display: none; }
+    .cby_trip_header {
+      position: sticky; top: 0; z-index: 30; height: 58px; display: flex; align-items: center;
+      padding: 0 12px; background: rgba(255,255,255,.92); border-bottom: 1px solid rgba(220,230,238,.8);
+      backdrop-filter: blur(12px);
+    }
+    .cby_trip_tabs { display: flex; align-items: stretch; flex: 1; height: 100%; }
+    .cby_trip_tab {
+      position: relative; flex: 1; border: 0; background: transparent; color: #606b76;
+      font-size: 15px; white-space: nowrap; cursor: pointer;
+    }
+    .cby_trip_tab--active { color: #202a33; font-size: 17px; font-weight: 700; }
+    .cby_trip_tab--active::after {
+      content: ''; position: absolute; left: 50%; bottom: 5px; width: 24px; height: 3px;
+      margin-left: -12px; border-radius: 4px; background: #2bbd68;
+    }
+    .cby_trip_tab__count { margin-left: 2px; font-size: 13px; font-style: normal; }
+    .cby_trip_more { width: 38px; border: 0; background: transparent; color: #374151; font-size: 24px; letter-spacing: 2px; cursor: pointer; }
+    .cby_trip_menu {
+      position: absolute; right: 12px; top: 50px; padding: 6px; border-radius: 10px;
+      background: #fff; box-shadow: 0 8px 28px rgba(30,50,70,.16);
+    }
+    .cby_trip_menu button { border: 0; background: #fff; color: #ef4444; padding: 8px 16px; font-size: 14px; cursor: pointer; }
+    .cby_trip_content { min-height: calc(100vh - 120px); padding: 16px 12px 100px; }
+    .cby_trip_loading, .cby_trip_empty { padding: 70px 20px; text-align: center; color: #97a2ad; font-size: 14px; }
+    .cby_trip_empty__icon { width: 54px; height: 54px; margin: 0 auto 14px; color: #b5c0c9; }
+    .cby_trip_empty__title { margin-bottom: 8px; color: #65727e; font-size: 17px; font-weight: 600; }
+    .cby_trip_empty__text { line-height: 1.8; }
+    .cby_trip_retry { margin-top: 18px; padding: 9px 22px; border: 0; border-radius: 22px; background: #22b963; color: #fff; }
+    .cby_trip_card {
+      display: flex; position: relative; margin-bottom: 14px; border-radius: 14px; background: #fff;
+      box-shadow: 0 5px 18px rgba(43,74,98,.07); overflow: hidden;
+    }
+    .cby_trip_card__date { width: 66px; flex-shrink: 0; padding: 20px 0 0 14px; color: #303942; }
+    .cby_trip_card__day { font-size: 18px; font-weight: 700; letter-spacing: .5px; }
+    .cby_trip_card__year { margin-top: 3px; color: #9aa4ae; font-size: 12px; }
+    .cby_trip_card__line { position: absolute; left: 62px; top: 66px; bottom: 22px; border-left: 1px dashed #dce3e9; }
+    .cby_trip_card__main { flex: 1; min-width: 0; padding: 15px 14px 12px 4px; }
+    .cby_trip_card__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .cby_trip_card__company { min-width: 0; color: #56616c; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cby_trip_card__status { flex-shrink: 0; color: #8b98a4; font-size: 12px; }
+    .cby_trip_card__route { margin: 12px 0 10px; }
+    .cby_trip_card__point { display: flex; align-items: baseline; gap: 12px; margin: 7px 0; }
+    .cby_trip_card__time { width: 49px; flex-shrink: 0; color: #202830; font-size: 18px; font-weight: 650; }
+    .cby_trip_card__place { color: #36414b; font-size: 14px; line-height: 1.45; }
+    .cby_trip_card__service { padding: 8px 10px; border-radius: 7px; background: #edf8f1; color: #4b8463; font-size: 12px; }
+    .cby_trip_card__foot { display: flex; justify-content: space-between; margin-top: 10px; color: #9aa4ad; font-size: 12px; }
+    .cby_trip_card__price { color: #e56b55; font-weight: 600; }
+    .cby_trip_add {
+      position: fixed; right: max(18px, calc((100vw - 480px) / 2 + 18px)); bottom: 82px; z-index: 25;
+      border: 0; border-radius: 24px 0 0 24px; padding: 12px 16px; background: #31bd6c; color: #fff;
+      box-shadow: 0 5px 16px rgba(49,189,108,.25); font-size: 14px; cursor: pointer;
+    }
+    .cby_trip_filters { display: flex; padding: 8px 4px 16px; gap: 8px; }
+    .cby_trip_filter { flex: 1; border: 0; background: transparent; color: #7b8791; padding: 8px; font-size: 14px; }
+    .cby_trip_filter--active { color: #22ad60; font-weight: 700; }
+    .cby_trip_stats { display: flex; margin: 2px 0 24px; padding: 20px 8px 16px; border-radius: 14px; background: rgba(255,255,255,.86); }
+    .cby_trip_stat { flex: 1; text-align: center; }
+    .cby_trip_stat__icon { width: 32px; height: 32px; margin: 0 auto 7px; border-radius: 50%; background: #e8f7ee; color: #2db76a; line-height: 32px; font-size: 15px; }
+    .cby_trip_stat:nth-child(2) .cby_trip_stat__icon { background: #e9f2ff; color: #3985db; }
+    .cby_trip_stat:nth-child(3) .cby_trip_stat__icon { background: #fff1e8; color: #e88a43; }
+    .cby_trip_stat__value { color: #2f3942; font-size: 19px; font-weight: 700; }
+    .cby_trip_stat__value small { font-size: 12px; font-weight: 400; }
+    .cby_trip_stat__label { margin-top: 3px; color: #9aa4ad; font-size: 12px; }
+    .cby_trip_section_head { display: flex; justify-content: space-between; align-items: center; margin: 0 2px 14px; }
+    .cby_trip_section_head h2 { margin: 0; color: #303a43; font-size: 18px; }
+    .cby_trip_section_head span { color: #9aa4ad; font-size: 12px; }
+    .cby_trip_family__hero { padding: 24px 18px 20px; text-align: center; }
+    .cby_trip_family__avatars { position: relative; width: 112px; height: 78px; margin: 0 auto 16px; }
+    .cby_trip_family__avatar { position: absolute; top: 8px; width: 64px; height: 64px; border: 5px solid #fff; border-radius: 50%; background: #dceeff; }
+    .cby_trip_family__avatar::before { content: ''; position: absolute; left: 20px; top: 11px; width: 16px; height: 16px; border-radius: 50%; background: #82b8e8; }
+    .cby_trip_family__avatar::after { content: ''; position: absolute; left: 12px; bottom: 8px; width: 32px; height: 17px; border-radius: 18px 18px 10px 10px; background: #82b8e8; }
+    .cby_trip_family__avatar--left { left: 3px; }
+    .cby_trip_family__avatar--right { right: 3px; background: #e6f6e9; }
+    .cby_trip_family__avatar--right::before, .cby_trip_family__avatar--right::after { background: #77bf8b; }
+    .cby_trip_family__hero h2 { margin: 0 0 10px; color: #26343f; font-size: 24px; }
+    .cby_trip_family__hero p { margin: 0; color: #82909c; font-size: 14px; line-height: 1.8; }
+    .cby_trip_family__panel { margin-top: 8px; padding: 20px 18px; border-radius: 16px; background: #fff; box-shadow: 0 5px 20px rgba(43,74,98,.06); }
+    .cby_trip_family__feature { display: flex; gap: 12px; margin-bottom: 20px; }
+    .cby_trip_family__feature:last-child { margin-bottom: 0; }
+    .cby_trip_family__check { width: 28px; height: 28px; flex-shrink: 0; border-radius: 8px; background: #edf7ff; color: #3788dc; line-height: 28px; text-align: center; }
+    .cby_trip_family__feature h3 { margin: 0 0 4px; color: #3c4852; font-size: 15px; }
+    .cby_trip_family__feature p { margin: 0; color: #9aa4ad; font-size: 12px; line-height: 1.7; }
+    .cby_trip_family__btn { width: 100%; margin-top: 22px; padding: 13px; border: 0; border-radius: 25px; background: #3589e8; color: #fff; font-size: 15px; }
+
+    /* 未登录锁定层：背景仅为无数据骨架，不请求也不包含真实行程 */
+    .cby_trip_lock { position: fixed; left: 50%; top: 0; bottom: 62px; z-index: 40; width: 100%; max-width: 480px; transform: translateX(-50%); overflow: hidden; background: #c3c7c9; }
+    .cby_trip_lock__scene { position: absolute; inset: 0; padding: 76px 20px; background: #e4e7e8; filter: blur(7px); opacity: .62; }
+    .cby_trip_lock__tabs { width: 72%; height: 24px; margin: -48px auto 42px; border-radius: 6px; background: #adb4b7; }
+    .cby_trip_lock__card { height: 142px; margin-bottom: 24px; border-radius: 14px; background: #f4f5f5; }
+    .cby_trip_lock__card::before { content: ''; display: block; width: 62%; height: 16px; margin: 0 0 16px 24px; border-radius: 5px; background: #b7bec1; box-shadow: 0 38px 0 #b7bec1, 0 76px 0 #b7bec1; }
+    .cby_trip_lock__shade { position: absolute; inset: 0; background: rgba(93,99,102,.56); backdrop-filter: blur(3px); }
+    .cby_trip_lock__content { position: absolute; left: 50%; top: 44%; width: 100%; transform: translate(-50%,-50%); text-align: center; }
+    .cby_trip_lock__icon { display: block; width: 48px; height: 48px; margin: 0 auto 34px; color: #fff; }
+    .cby_trip_lock__btn { display: inline-block; padding: 13px 24px; border-radius: 28px; background: rgba(67,73,76,.78); color: #fff; font-size: 15px; box-shadow: 0 3px 10px rgba(0,0,0,.08); }
+    .cby_trip_lock__tip { margin-top: 16px; color: rgba(255,255,255,.76); font-size: 12px; }
+    @media (max-width: 380px) {
+      .cby_trip_tab { font-size: 13px; }
+      .cby_trip_tab--active { font-size: 15px; }
+      .cby_trip_card__date { width: 58px; padding-left: 10px; }
+      .cby_trip_card__line { left: 55px; }
+    }
+  </style>
+</head>
+<body>
+  <section class="cby_trip_lock" id="cby_trip_lock" aria-label="行程页面未登录">
+    <div class="cby_trip_lock__scene" aria-hidden="true">
+      <div class="cby_trip_lock__tabs"></div>
+      <div class="cby_trip_lock__card"></div>
+      <div class="cby_trip_lock__card"></div>
+      <div class="cby_trip_lock__card"></div>
+    </div>
+    <div class="cby_trip_lock__shade"></div>
+    <div class="cby_trip_lock__content">
+      <svg class="cby_trip_lock__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <rect x="4" y="10" width="16" height="11" rx="2" fill="currentColor" stroke="none"/>
+        <path d="M8 10V7a4 4 0 0 1 8 0v3" stroke-width="2.2"/>
+        <circle cx="12" cy="15" r="1.4" fill="#73797c" stroke="none"/>
+        <path d="M12 16.2v1.6" stroke="#73797c" stroke-width="1.8"/>
+      </svg>
+      <a class="cby_trip_lock__btn" id="cby_trip_login" href="login.html?from=trip.html">登录账号&nbsp; 解锁特权</a>
+      <p class="cby_trip_lock__tip">登录后可查询并查看本人行程</p>
+    </div>
+  </section>
+
+  <div class="cby_trip_app" id="cby_trip_app" hidden>
+    <header class="cby_trip_header">
+      <div class="cby_trip_tabs" role="tablist" aria-label="行程分类">
+        <button class="cby_trip_tab cby_trip_tab--active" type="button" data-view="upcoming">待出行<span class="cby_trip_tab__count" id="cby_trip_upcoming_count">0</span></button>
+        <button class="cby_trip_tab" type="button" data-view="history">已结束</button>
+        <button class="cby_trip_tab" type="button" data-view="family">家人行程</button>
+      </div>
+      <button class="cby_trip_more" id="cby_trip_more" type="button" aria-label="行程账号菜单">···</button>
+      <div class="cby_trip_menu" id="cby_trip_menu" hidden>
+        <button id="cby_trip_logout" type="button">退出登录</button>
+      </div>
+    </header>
+    <main class="cby_trip_content" id="cby_trip_content">
+      <div class="cby_trip_loading">正在查询本人行程…</div>
+    </main>
+    <button class="cby_trip_add" id="cby_trip_add" type="button">＋ 添加行程</button>
+  </div>
+
+  <nav class="cby_tabbar">
+    <a class="cby_tabbar__item" href="index.html"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg><span>首页</span></a>
+    <a class="cby_tabbar__item cby_tabbar__item--active" href="trip.html"><svg viewBox="0 0 24 24"><path d="M20 6h-4V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2z"/></svg><span>行程</span></a>
+    <a class="cby_tabbar__item" href="experience.html"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/></svg><span>经验</span></a>
+    <a class="cby_tabbar__item" href="flight_status.html"><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg><span>动态</span></a>
+    <a class="cby_tabbar__item" href="mine.html"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z"/></svg><span>我</span></a>
+  </nav>
+
+  <script src="js/cby_common.js"></script>
+  <script>
+    var cby_trip_apiBase = (location.protocol === 'file:' || location.port !== '8309') ? 'http://127.0.0.1:8309' : '';
+    var cby_trip_state = { user: null, orders: [], flights: [], trains: [], view: 'upcoming', historyType: 'all' };
+
+    function cby_tripEsc(cby_value) {
+      return String(cby_value === null || cby_value === undefined ? '' : cby_value)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function cby_tripReadUser() {
+      try {
+        var cby_user = JSON.parse(localStorage.getItem('cby_user') || 'null');
+        if (cby_user && Number.isInteger(Number(cby_user.cby_id)) && Number(cby_user.cby_id) > 0) {
+          return cby_user;
+        }
+        localStorage.removeItem('cby_user');
+      } catch (cby_err) {
+        console.error('[行程页] 登录状态读取失败', cby_err);
+        localStorage.removeItem('cby_user');
+      }
+      return null;
+    }
+
+    function cby_tripParts(cby_value) {
+      var cby_match = String(cby_value || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+      if (!cby_match) return { year: '', day: '--', time: '--:--' };
+      return { year: cby_match[1], day: cby_match[2] + '-' + cby_match[3], time: cby_match[4] + ':' + cby_match[5] };
+    }
+
+    function cby_tripGetJson(cby_url) {
+      return cby_fetch(cby_url).then(function (cby_json) {
+        console.log('[行程页] 接口返回', cby_url, cby_json);
+        if (!cby_json || cby_json.code !== 0) {
+          throw new Error(cby_json && cby_json.msg ? cby_json.msg : '行程数据查询失败');
+        }
+        return cby_json.data && cby_json.data.list ? cby_json.data.list : [];
+      });
+    }
+
+    function cby_tripOrderView(cby_order) {
+      var cby_isTrain = cby_order.cby_type === 'train';
+      var cby_services = cby_isTrain ? cby_trip_state.trains : cby_trip_state.flights;
+      var cby_service = cby_services.find(function (cby_item) {
+        return Number(cby_item.cby_id) === Number(cby_order.cby_ref_id);
+      });
+      var cby_parts = cby_tripParts(cby_service ? cby_service.cby_dep_time : cby_order.cby_created_at);
+      var cby_arrParts = cby_tripParts(cby_service ? cby_service.cby_arr_time : '');
+      return {
+        order: cby_order,
+        isTrain: cby_isTrain,
+        date: cby_parts,
+        company: cby_service ? (cby_isTrain ? '中国铁路' : cby_service.cby_airline) : cby_order.cby_title,
+        number: cby_service ? (cby_isTrain ? cby_service.cby_train_no : cby_service.cby_flight_no) : (cby_isTrain ? '火车行程' : '航班行程'),
+        depTime: cby_service ? cby_parts.time : '--:--',
+        arrTime: cby_service ? cby_arrParts.time : '--:--',
+        depPlace: cby_service ? (cby_isTrain ? cby_service.cby_dep_station : cby_service.cby_dep_city + ' · ' + cby_service.cby_dep_airport) : '出发信息待同步',
+        arrPlace: cby_service ? (cby_isTrain ? cby_service.cby_arr_station : cby_service.cby_arr_city + ' · ' + cby_service.cby_arr_airport) : '到达信息待同步'
+      };
+    }
+
+    function cby_tripCard(cby_view) {
+      var cby_order = cby_view.order;
+      return '<article class="cby_trip_card">' +
+        '<div class="cby_trip_card__date"><div class="cby_trip_card__day">' + cby_tripEsc(cby_view.date.day) + '</div><div class="cby_trip_card__year">' + cby_tripEsc(cby_view.date.year) + '</div></div>' +
+        '<div class="cby_trip_card__line"></div>' +
+        '<div class="cby_trip_card__main">' +
+          '<div class="cby_trip_card__top"><span class="cby_trip_card__company">' + cby_tripEsc(cby_view.company) + ' ' + cby_tripEsc(cby_view.number) + '</span><span class="cby_trip_card__status">' + cby_tripEsc(cby_order.cby_status) + '</span></div>' +
+          '<div class="cby_trip_card__route">' +
+            '<div class="cby_trip_card__point"><span class="cby_trip_card__time">' + cby_tripEsc(cby_view.depTime) + '</span><span class="cby_trip_card__place">' + cby_tripEsc(cby_view.depPlace) + '</span></div>' +
+            '<div class="cby_trip_card__point"><span class="cby_trip_card__time">' + cby_tripEsc(cby_view.arrTime) + '</span><span class="cby_trip_card__place">' + cby_tripEsc(cby_view.arrPlace) + '</span></div>' +
+          '</div>' +
+          '<div class="cby_trip_card__service">' + (cby_view.isTrain ? '铁路行程已关联，请留意车站检票信息' : '航班行程已关联，请预留充足值机时间') + '</div>' +
+          '<div class="cby_trip_card__foot"><span>' + cby_tripEsc(cby_order.cby_passenger) + ' · ' + (cby_view.isTrain ? '乘车人' : '乘机人') + '</span><span class="cby_trip_card__price">¥' + cby_tripEsc(cby_order.cby_amount) + '</span></div>' +
+        '</div>' +
+      '</article>';
+    }
+
+    function cby_tripEmpty(cby_title, cby_text) {
+      return '<div class="cby_trip_empty"><svg class="cby_trip_empty__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7h16v13H4zM8 7V4h8v3M8 12h8M8 16h5"/></svg><div class="cby_trip_empty__title">' + cby_tripEsc(cby_title) + '</div><div class="cby_trip_empty__text">' + cby_tripEsc(cby_text) + '</div></div>';
+    }
+
+    function cby_tripUpcomingOrders() {
+      return cby_trip_state.orders.filter(function (cby_order) {
+        return cby_order.cby_status !== '已完成' && cby_order.cby_status !== '已取消';
+      }).sort(function (cby_a, cby_b) {
+        return cby_tripOrderView(cby_a).date.day.localeCompare(cby_tripOrderView(cby_b).date.day);
+      });
+    }
+
+    function cby_tripHistoryOrders() {
+      return cby_trip_state.orders.filter(function (cby_order) {
+        return cby_order.cby_status === '已完成' || cby_order.cby_status === '已取消';
+      }).sort(function (cby_a, cby_b) {
+        return String(cby_tripOrderView(cby_b).date.year + cby_tripOrderView(cby_b).date.day).localeCompare(String(cby_tripOrderView(cby_a).date.year + cby_tripOrderView(cby_a).date.day));
+      });
+    }
+
+    function cby_tripRenderUpcoming() {
+      var cby_list = cby_tripUpcomingOrders();
+      if (!cby_list.length) return cby_tripEmpty('暂无待出行安排', '完成机票或火车票预订后，行程会显示在这里');
+      return cby_list.map(function (cby_order) { return cby_tripCard(cby_tripOrderView(cby_order)); }).join('');
+    }
+
+    function cby_tripRenderHistory() {
+      var cby_all = cby_tripHistoryOrders();
+      var cby_flightCount = cby_all.filter(function (cby_order) { return cby_order.cby_type === 'flight'; }).length;
+      var cby_trainCount = cby_all.filter(function (cby_order) { return cby_order.cby_type === 'train'; }).length;
+      var cby_list = cby_trip_state.historyType === 'all' ? cby_all : cby_all.filter(function (cby_order) {
+        return cby_order.cby_type === cby_trip_state.historyType;
+      });
+      var cby_html = '<div class="cby_trip_filters">' +
+        '<button class="cby_trip_filter' + (cby_trip_state.historyType === 'all' ? ' cby_trip_filter--active' : '') + '" data-history="all">全部</button>' +
+        '<button class="cby_trip_filter' + (cby_trip_state.historyType === 'flight' ? ' cby_trip_filter--active' : '') + '" data-history="flight">航班</button>' +
+        '<button class="cby_trip_filter' + (cby_trip_state.historyType === 'train' ? ' cby_trip_filter--active' : '') + '" data-history="train">火车</button></div>' +
+        '<section class="cby_trip_stats">' +
+          '<div class="cby_trip_stat"><div class="cby_trip_stat__icon">行</div><div class="cby_trip_stat__value">' + cby_all.length + ' <small>次</small></div><div class="cby_trip_stat__label">累计行程</div></div>' +
+          '<div class="cby_trip_stat"><div class="cby_trip_stat__icon">飞</div><div class="cby_trip_stat__value">' + cby_flightCount + ' <small>次</small></div><div class="cby_trip_stat__label">飞行行程</div></div>' +
+          '<div class="cby_trip_stat"><div class="cby_trip_stat__icon">铁</div><div class="cby_trip_stat__value">' + cby_trainCount + ' <small>次</small></div><div class="cby_trip_stat__label">火车行程</div></div>' +
+        '</section>' +
+        '<div class="cby_trip_section_head"><h2>历史行程</h2><span>仅显示本人订单</span></div>';
+      cby_html += cby_list.length ? cby_list.map(function (cby_order) { return cby_tripCard(cby_tripOrderView(cby_order)); }).join('') : cby_tripEmpty('暂无该类型历史行程', '切换其他交通方式试试');
+      return cby_html;
+    }
+
+    function cby_tripRenderFamily() {
+      return '<section class="cby_trip_family__hero">' +
+        '<div class="cby_trip_family__avatars"><div class="cby_trip_family__avatar cby_trip_family__avatar--left"></div><div class="cby_trip_family__avatar cby_trip_family__avatar--right"></div></div>' +
+        '<h2>亲友同行，安心相伴</h2><p>关联家人后，可在这里查看彼此分享的出行动态</p></section>' +
+        '<section class="cby_trip_family__panel">' +
+          '<div class="cby_trip_family__feature"><span class="cby_trip_family__check">✓</span><div><h3>出行动态集中查看</h3><p>已关联的机票与火车行程按时间清晰排列</p></div></div>' +
+          '<div class="cby_trip_family__feature"><span class="cby_trip_family__check">✓</span><div><h3>重要节点及时掌握</h3><p>值机、出发和到达信息更方便地与家人分享</p></div></div>' +
+          '<div class="cby_trip_family__feature"><span class="cby_trip_family__check">✓</span><div><h3>授权可见，保护隐私</h3><p>仅展示双方确认关联后主动分享的行程</p></div></div>' +
+          '<button class="cby_trip_family__btn" id="cby_trip_family_btn" type="button">添加亲友并开启守护</button>' +
+        '</section>';
+    }
+
+    function cby_tripRender() {
+      document.querySelectorAll('.cby_trip_tab').forEach(function (cby_tab) {
+        cby_tab.classList.toggle('cby_trip_tab--active', cby_tab.getAttribute('data-view') === cby_trip_state.view);
+      });
+      document.getElementById('cby_trip_upcoming_count').textContent = cby_tripUpcomingOrders().length;
+      document.getElementById('cby_trip_add').hidden = cby_trip_state.view === 'family';
+      var cby_content = document.getElementById('cby_trip_content');
+      if (cby_trip_state.view === 'history') cby_content.innerHTML = cby_tripRenderHistory();
+      else if (cby_trip_state.view === 'family') cby_content.innerHTML = cby_tripRenderFamily();
+      else cby_content.innerHTML = cby_tripRenderUpcoming();
+    }
+
+    function cby_tripLoad() {
+      var cby_user = cby_trip_state.user;
+      if (!cby_user) return;
+      document.getElementById('cby_trip_content').innerHTML = '<div class="cby_trip_loading">正在查询本人行程…</div>';
+      Promise.all([
+        cby_tripGetJson(cby_trip_apiBase + '/api/orders?cby_user_id=' + encodeURIComponent(cby_user.cby_id)),
+        cby_tripGetJson(cby_trip_apiBase + '/api/flights'),
+        cby_tripGetJson(cby_trip_apiBase + '/api/trains')
+      ]).then(function (cby_results) {
+        cby_trip_state.orders = cby_results[0];
+        cby_trip_state.flights = cby_results[1];
+        cby_trip_state.trains = cby_results[2];
+        cby_tripRender();
+      }).catch(function (cby_err) {
+        console.error('[行程页] 行程加载失败', cby_err);
+        document.getElementById('cby_trip_content').innerHTML = cby_tripEmpty('行程暂时无法查询', '请检查服务是否启动后重试') +
+          '<div style="text-align:center"><button class="cby_trip_retry" id="cby_trip_retry" type="button">重新查询</button></div>';
+      });
+    }
+
+    function cby_tripShowLock() {
+      cby_trip_state.user = null;
+      cby_trip_state.orders = [];
+      cby_trip_state.flights = [];
+      cby_trip_state.trains = [];
+      document.getElementById('cby_trip_content').innerHTML = '';
+      document.getElementById('cby_trip_app').hidden = true;
+      document.getElementById('cby_trip_lock').hidden = false;
+    }
+
+    document.querySelector('.cby_trip_tabs').addEventListener('click', function (cby_event) {
+      var cby_tab = cby_event.target.closest('[data-view]');
+      if (!cby_tab) return;
+      cby_trip_state.view = cby_tab.getAttribute('data-view');
+      cby_tripRender();
+    });
+
+    document.getElementById('cby_trip_content').addEventListener('click', function (cby_event) {
+      var cby_filter = cby_event.target.closest('[data-history]');
+      if (cby_filter) {
+        cby_trip_state.historyType = cby_filter.getAttribute('data-history');
+        cby_tripRender();
+        return;
+      }
+      if (cby_event.target.closest('#cby_trip_retry')) cby_tripLoad();
+      if (cby_event.target.closest('#cby_trip_family_btn')) cby_toast('当前账号暂未关联亲友');
+    });
+
+    document.getElementById('cby_trip_more').addEventListener('click', function () {
+      var cby_menu = document.getElementById('cby_trip_menu');
+      cby_menu.hidden = !cby_menu.hidden;
+    });
+
+    document.getElementById('cby_trip_logout').addEventListener('click', function () {
+      localStorage.removeItem('cby_user');
+      document.getElementById('cby_trip_menu').hidden = true;
+      cby_tripShowLock();
+      cby_toast('已退出登录，行程已锁定');
+    });
+
+    document.getElementById('cby_trip_add').addEventListener('click', function () {
+      cby_toast('可通过首页预订机票或火车票添加行程');
+    });
+
+    var cby_trip_user = cby_tripReadUser();
+    if (cby_trip_user) {
+      cby_trip_state.user = cby_trip_user;
+      document.getElementById('cby_trip_lock').hidden = true;
+      document.getElementById('cby_trip_app').hidden = false;
+      cby_tripLoad();
+    } else {
+      cby_tripShowLock();
+    }
+  </script>
+</body>
+</html>
