@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
-<!-- 姓名：曹炳宇 | 学号：24002120309 | 时间：2026-12-09 | 大模型：Kimi-K3.1-Pro -->
-<!-- 登录页 - caobingyu -->
+<!-- 姓名：曹炳宇 | 学号：24002120309 | 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash -->
+<!-- 登录页 - caobingyu：支持登录、注册新账号、忘记密码重置 -->
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
@@ -22,16 +22,24 @@
     /* 品牌 Logo */
     .cby_login_logo {
       display: flex; align-items: center; justify-content: center; gap: 8px;
-      margin: 34px 0 56px;
+      margin: 34px 0 44px;
     }
     .cby_login_logo h1 {
       font-size: 31px; font-weight: 800; letter-spacing: 3px;
       color: #1fbe55;
     }
+    /* 面板标题 */
+    .cby_login_panel[hidden] { display: none; }
+    .cby_login_panel__title {
+      margin: 0 0 20px; color: #222; font-size: 19px; font-weight: 600;
+    }
+    .cby_login_panel__desc {
+      margin: -12px 0 20px; color: #9aa0a6; font-size: 13px; line-height: 1.6;
+    }
     /* 输入框 */
     .cby_login_field {
       display: flex; align-items: center;
-      height: 52px; padding: 0 22px; margin-bottom: 16px;
+      height: 52px; padding: 0 22px; margin-bottom: 14px;
       background: #f4f5f7; border-radius: 999px;
     }
     .cby_login_field input {
@@ -45,14 +53,20 @@
     }
     .cby_eye .cby_eye_slash { display: none; }
     .cby_eye.is-open .cby_eye_slash { display: block; }
+    /* 提示信息 */
+    .cby_login_msg {
+      min-height: 20px; margin: 4px 2px 0; color: #e85b4a; font-size: 13px; line-height: 1.5;
+    }
+    .cby_login_msg.is-ok { color: #1fbe55; }
     /* 登录按钮 */
     .cby_login_btn {
       width: 100%; height: 48px; border-radius: 999px;
       background: #b9dfb9; color: #fff;
       font-size: 17px; font-weight: 600; letter-spacing: 4px;
-      margin-top: 26px;
+      margin-top: 14px;
       transition: background .2s;
     }
+    .cby_login_btn:disabled { cursor: not-allowed; }
     .cby_login_btn.is-active { background: #1fbe55; }
     /* 忘记密码 / 创建账号 */
     .cby_login_links {
@@ -61,6 +75,7 @@
     }
     .cby_login_links .cby_forget { color: #3a3f47; }
     .cby_login_links .cby_create { color: #1fbe55; }
+    .cby_login_links--center { justify-content: center; }
     /* 协议 */
     .cby_agreement {
       display: flex; align-items: flex-start; gap: 10px;
@@ -80,7 +95,7 @@
     }
     .cby_agreement a { color: #1fbe55; }
     /* 第三方登录 */
-    .cby_login_third { margin-top: auto; padding-top: 46px; }
+    .cby_login_third { margin-top: auto; padding-top: 40px; }
     .cby_third_main {
       display: flex; justify-content: center; gap: 58px;
     }
@@ -110,7 +125,7 @@
 </head>
 <body>
   <div class="cby_login_wrap">
-    <a class="cby_login_back" href="index.html" aria-label="返回">
+    <a class="cby_login_back" id="cby_login_back" href="index.html" aria-label="返回">
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#222" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="M15 19l-7-7 7-7"/>
       </svg>
@@ -123,30 +138,102 @@
       <h1>航旅纵横</h1>
     </div>
 
-    <div class="cby_login_field">
-      <input id="cby_user" type="text" autocomplete="username" placeholder="请输入用户名或手机号">
-    </div>
+    <!-- 登录面板 -->
+    <section class="cby_login_panel" id="cby_panel_login">
+      <div class="cby_login_field">
+        <input id="cby_user" type="text" autocomplete="username" placeholder="请输入用户名或手机号">
+      </div>
 
-    <div class="cby_login_field">
-      <input id="cby_pwd" type="password" autocomplete="current-password" placeholder="请输入密码">
-      <svg class="cby_eye" id="cby_eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M1.5 12S5.5 5.5 12 5.5 22.5 12 22.5 12 18.5 18.5 12 18.5 1.5 12 1.5 12z"/>
-        <circle cx="12" cy="12" r="3"/>
-        <path class="cby_eye_slash" d="M3 3l18 18"/>
-      </svg>
-    </div>
+      <div class="cby_login_field">
+        <input id="cby_pwd" type="password" autocomplete="current-password" placeholder="请输入密码">
+        <svg class="cby_eye" data-eye="cby_pwd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1.5 12S5.5 5.5 12 5.5 22.5 12 22.5 12 18.5 18.5 12 18.5 1.5 12 1.5 12z"/>
+          <circle cx="12" cy="12" r="3"/>
+          <path class="cby_eye_slash" d="M3 3l18 18"/>
+        </svg>
+      </div>
 
-    <button class="cby_login_btn" id="cby_login_btn" disabled>登 录</button>
+      <p class="cby_login_msg" id="cby_login_msg"></p>
 
-    <div class="cby_login_links">
-      <a class="cby_forget" href="#">忘记密码</a>
-      <a class="cby_create" href="#">创建账号</a>
-    </div>
+      <button class="cby_login_btn" id="cby_login_btn" disabled>登 录</button>
 
-    <div class="cby_agreement">
-      <input type="checkbox" id="cby_agree" checked>
-      <span>我已阅读并同意<a href="#">《航旅纵横用户协议》</a><a href="#">《航旅纵横隐私声明》</a></span>
-    </div>
+      <div class="cby_login_links">
+        <a class="cby_forget" href="javascript:void(0)" id="cby_to_reset">忘记密码</a>
+        <a class="cby_create" href="javascript:void(0)" id="cby_to_register">创建账号</a>
+      </div>
+
+      <div class="cby_agreement">
+        <input type="checkbox" id="cby_agree" checked>
+        <span>我已阅读并同意<a href="#">《航旅纵横用户协议》</a><a href="#">《航旅纵横隐私声明》</a></span>
+      </div>
+    </section>
+
+    <!-- 注册面板 -->
+    <section class="cby_login_panel" id="cby_panel_register" hidden>
+      <h2 class="cby_login_panel__title">创建账号</h2>
+      <p class="cby_login_panel__desc">账号为 3-20 位字母、数字或下划线，密码不少于 6 位</p>
+
+      <div class="cby_login_field">
+        <input id="cby_reg_account" type="text" autocomplete="username" placeholder="设置登录账号">
+      </div>
+      <div class="cby_login_field">
+        <input id="cby_reg_pwd" type="password" autocomplete="new-password" placeholder="设置登录密码">
+        <svg class="cby_eye" data-eye="cby_reg_pwd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1.5 12S5.5 5.5 12 5.5 22.5 12 22.5 12 18.5 18.5 12 18.5 1.5 12 1.5 12z"/>
+          <circle cx="12" cy="12" r="3"/>
+          <path class="cby_eye_slash" d="M3 3l18 18"/>
+        </svg>
+      </div>
+      <div class="cby_login_field">
+        <input id="cby_reg_pwd2" type="password" autocomplete="new-password" placeholder="再次输入密码">
+      </div>
+      <div class="cby_login_field">
+        <input id="cby_reg_nickname" type="text" autocomplete="nickname" placeholder="用户昵称">
+      </div>
+      <div class="cby_login_field">
+        <input id="cby_reg_phone" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="手机号（用于找回密码）">
+      </div>
+
+      <p class="cby_login_msg" id="cby_reg_msg"></p>
+
+      <button class="cby_login_btn" id="cby_reg_btn">注 册</button>
+
+      <div class="cby_login_links cby_login_links--center">
+        <a class="cby_forget" href="javascript:void(0)" data-back-login>已有账号？返回登录</a>
+      </div>
+    </section>
+
+    <!-- 找回密码面板 -->
+    <section class="cby_login_panel" id="cby_panel_reset" hidden>
+      <h2 class="cby_login_panel__title">重置密码</h2>
+      <p class="cby_login_panel__desc">填写注册时的账号与手机号，验证通过后设置新密码</p>
+
+      <div class="cby_login_field">
+        <input id="cby_reset_account" type="text" autocomplete="username" placeholder="登录账号">
+      </div>
+      <div class="cby_login_field">
+        <input id="cby_reset_phone" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="注册手机号">
+      </div>
+      <div class="cby_login_field">
+        <input id="cby_reset_pwd" type="password" autocomplete="new-password" placeholder="新密码（不少于6位）">
+        <svg class="cby_eye" data-eye="cby_reset_pwd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1.5 12S5.5 5.5 12 5.5 22.5 12 22.5 12 18.5 18.5 12 18.5 1.5 12 1.5 12z"/>
+          <circle cx="12" cy="12" r="3"/>
+          <path class="cby_eye_slash" d="M3 3l18 18"/>
+        </svg>
+      </div>
+      <div class="cby_login_field">
+        <input id="cby_reset_pwd2" type="password" autocomplete="new-password" placeholder="再次输入新密码">
+      </div>
+
+      <p class="cby_login_msg" id="cby_reset_msg"></p>
+
+      <button class="cby_login_btn is-active" id="cby_reset_btn">重置密码</button>
+
+      <div class="cby_login_links cby_login_links--center">
+        <a class="cby_forget" href="javascript:void(0)" data-back-login>想起密码了？返回登录</a>
+      </div>
+    </section>
 
     <div class="cby_login_third">
       <div class="cby_third_main">
@@ -182,17 +269,63 @@
   </div>
 
   <script>
-    // ============ 密码显示/隐藏 ============
-    var pwdInput = document.getElementById('cby_pwd');
-    var eye = document.getElementById('cby_eye');
-    eye.addEventListener('click', function () {
-      var show = pwdInput.type === 'password';
-      pwdInput.type = show ? 'text' : 'password';
-      eye.classList.toggle('is-open', show);
+    var cby_apiBase = (location.protocol === 'file:' || location.port !== '8309') ? 'http://127.0.0.1:8309' : '';
+
+    // ============ 面板切换 ============
+    var cby_panels = {
+      login: document.getElementById('cby_panel_login'),
+      register: document.getElementById('cby_panel_register'),
+      reset: document.getElementById('cby_panel_reset')
+    };
+
+    function cby_switch_panel(cby_name) {
+      Object.keys(cby_panels).forEach(function (cby_key) {
+        cby_panels[cby_key].hidden = cby_key !== cby_name;
+      });
+      ['cby_login_msg', 'cby_reg_msg', 'cby_reset_msg'].forEach(function (cby_id) {
+        document.getElementById(cby_id).textContent = '';
+        document.getElementById(cby_id).classList.remove('is-ok');
+      });
+      window.scrollTo(0, 0);
+    }
+
+    function cby_set_msg(cby_id, cby_text, cby_ok) {
+      var cby_el = document.getElementById(cby_id);
+      cby_el.textContent = cby_text;
+      cby_el.classList.toggle('is-ok', !!cby_ok);
+    }
+
+    document.getElementById('cby_to_register').addEventListener('click', function () { cby_switch_panel('register'); });
+    document.getElementById('cby_to_reset').addEventListener('click', function () { cby_switch_panel('reset'); });
+    document.querySelectorAll('[data-back-login]').forEach(function (cby_link) {
+      cby_link.addEventListener('click', function () { cby_switch_panel('login'); });
     });
 
-    // ============ 登录按钮可点状态 ============
+    // ============ 密码显示/隐藏 ============
+    document.querySelectorAll('.cby_eye').forEach(function (cby_eye) {
+      cby_eye.addEventListener('click', function () {
+        var cby_input = document.getElementById(cby_eye.getAttribute('data-eye'));
+        var cby_show = cby_input.type === 'password';
+        cby_input.type = cby_show ? 'text' : 'password';
+        cby_eye.classList.toggle('is-open', cby_show);
+      });
+    });
+
+    function cby_post(cby_path, cby_body) {
+      return fetch(cby_apiBase + cby_path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(cby_body)
+      }).then(function (cby_res) { return cby_res.json(); });
+    }
+
+    function cby_is_phone(cby_value) {
+      return /^1\d{10}$/.test(cby_value);
+    }
+
+    // ============ 登录 ============
     var userInput = document.getElementById('cby_user');
+    var pwdInput = document.getElementById('cby_pwd');
     var loginBtn = document.getElementById('cby_login_btn');
 
     function refreshBtn() {
@@ -202,50 +335,132 @@
     }
     userInput.addEventListener('input', refreshBtn);
     pwdInput.addEventListener('input', refreshBtn);
+
+    // 已记住的账号自动回填
+    try {
+      var cby_saved_account = localStorage.getItem('cby_last_account');
+      if (cby_saved_account) userInput.value = cby_saved_account;
+    } catch (cby_err) {}
     refreshBtn();
 
-    // ============ 登录 ============
     loginBtn.addEventListener('click', function () {
       if (loginBtn.disabled) { return; }
       var account = userInput.value.trim();
       var pwd = pwdInput.value;
 
-      if (account === '') { alert('请输入用户名或手机号'); return; }
-      if (/^1\d{10}$/.test(account) === false && account.length < 3) {
-        alert('请输入正确的手机号或用户名'); return;
+      if (account === '') { cby_set_msg('cby_login_msg', '请输入用户名或手机号'); return; }
+      if (!cby_is_phone(account) && account.length < 3) {
+        cby_set_msg('cby_login_msg', '请输入正确的手机号或用户名'); return;
       }
-      if (pwd.length < 6) { alert('密码不少于6位'); return; }
+      if (pwd.length < 6) { cby_set_msg('cby_login_msg', '密码不少于6位'); return; }
       if (!document.getElementById('cby_agree').checked) {
-        alert('请先阅读并同意《航旅纵横用户协议》和《航旅纵横隐私声明》');
+        cby_set_msg('cby_login_msg', '请先阅读并同意《航旅纵横用户协议》和《航旅纵横隐私声明》');
         return;
       }
 
-      // 调用后端登录接口（/api/login）
-      var cby_apiUrl = (location.protocol === 'file:' || location.port !== '8309')
-        ? 'http://127.0.0.1:8309/api/login'
-        : '/api/login';
-
       var cby_returnPage = new URLSearchParams(location.search).get('from') === 'trip.html' ? 'trip.html' : 'index.html';
-      fetch(cby_apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ account: account, password: pwd })
-      }).then(function (res) {
-        return res.json();
-      }).then(function (json) {
+      loginBtn.disabled = true;
+      loginBtn.textContent = '登录中…';
+      cby_post('/api/login', { account: account, password: pwd }).then(function (json) {
         console.log('[登录接口返回]', json);
         if (json.code === 0) {
-          try { localStorage.setItem('cby_user', JSON.stringify(json.data)); } catch (err) {}
+          try {
+            localStorage.setItem('cby_user', JSON.stringify(json.data));
+            localStorage.setItem('cby_last_account', account);
+          } catch (cby_err) {}
           var cby_name = (json.data && json.data.cby_nickname) ? json.data.cby_nickname : account;
-          alert('登录成功，欢迎 ' + cby_name + '！');
           window.location.href = cby_returnPage;
         } else {
-          alert(json.msg || '账号或密码错误');
+          cby_set_msg('cby_login_msg', json.msg || '账号或密码错误');
         }
       }).catch(function (err) {
         console.error('[登录接口] 请求失败', err);
-        // 登录服务不可用时不得写登录状态或解锁受保护页面
-        alert('登录服务暂时不可用，请稍后重试');
+        cby_set_msg('cby_login_msg', '登录服务暂时不可用，请稍后重试');
+      }).then(function () {
+        loginBtn.textContent = '登 录';
+        refreshBtn();
+      });
+    });
+
+    // ============ 注册 ============
+    document.getElementById('cby_reg_btn').addEventListener('click', function () {
+      var cby_btn = this;
+      var account = document.getElementById('cby_reg_account').value.trim();
+      var pwd = document.getElementById('cby_reg_pwd').value;
+      var pwd2 = document.getElementById('cby_reg_pwd2').value;
+      var nickname = document.getElementById('cby_reg_nickname').value.trim();
+      var phone = document.getElementById('cby_reg_phone').value.trim();
+
+      if (!/^[A-Za-z0-9_]{3,20}$/.test(account)) { cby_set_msg('cby_reg_msg', '账号需为 3-20 位字母、数字或下划线'); return; }
+      if (pwd.length < 6) { cby_set_msg('cby_reg_msg', '密码不少于6位'); return; }
+      if (pwd !== pwd2) { cby_set_msg('cby_reg_msg', '两次输入的密码不一致'); return; }
+      if (!nickname) { cby_set_msg('cby_reg_msg', '请填写用户昵称'); return; }
+      if (!cby_is_phone(phone)) { cby_set_msg('cby_reg_msg', '请填写正确的 11 位手机号'); return; }
+
+      cby_btn.disabled = true;
+      cby_btn.textContent = '注册中…';
+      cby_post('/api/users', {
+        cby_account: account,
+        cby_password: pwd,
+        cby_nickname: nickname,
+        cby_phone: phone,
+        cby_level: '普通会员'
+      }).then(function (json) {
+        console.log('[注册接口返回]', json);
+        if (json.code === 0) {
+          cby_set_msg('cby_reg_msg', '注册成功，已为你填入账号，请登录', true);
+          userInput.value = account;
+          pwdInput.value = '';
+          refreshBtn();
+          setTimeout(function () { cby_switch_panel('login'); document.getElementById('cby_login_msg').textContent = ''; }, 900);
+        } else {
+          cby_set_msg('cby_reg_msg', json.msg || '注册失败，请稍后重试');
+        }
+      }).catch(function (err) {
+        console.error('[注册接口] 请求失败', err);
+        cby_set_msg('cby_reg_msg', '注册服务暂时不可用，请稍后重试');
+      }).then(function () {
+        cby_btn.disabled = false;
+        cby_btn.textContent = '注 册';
+      });
+    });
+
+    // ============ 重置密码 ============
+    document.getElementById('cby_reset_btn').addEventListener('click', function () {
+      var cby_btn = this;
+      var account = document.getElementById('cby_reset_account').value.trim();
+      var phone = document.getElementById('cby_reset_phone').value.trim();
+      var pwd = document.getElementById('cby_reset_pwd').value;
+      var pwd2 = document.getElementById('cby_reset_pwd2').value;
+
+      if (!account) { cby_set_msg('cby_reset_msg', '请填写登录账号'); return; }
+      if (!cby_is_phone(phone)) { cby_set_msg('cby_reset_msg', '请填写注册时的 11 位手机号'); return; }
+      if (pwd.length < 6) { cby_set_msg('cby_reset_msg', '新密码不少于6位'); return; }
+      if (pwd !== pwd2) { cby_set_msg('cby_reset_msg', '两次输入的新密码不一致'); return; }
+
+      cby_btn.disabled = true;
+      cby_btn.textContent = '提交中…';
+      cby_post('/api/users/reset-password', {
+        cby_account: account,
+        cby_phone: phone,
+        cby_new_password: pwd
+      }).then(function (json) {
+        console.log('[重置密码接口返回]', json);
+        if (json.code === 0) {
+          cby_set_msg('cby_reset_msg', json.msg, true);
+          userInput.value = account;
+          pwdInput.value = '';
+          refreshBtn();
+          setTimeout(function () { cby_switch_panel('login'); }, 900);
+        } else {
+          cby_set_msg('cby_reset_msg', json.msg || '重置失败，请稍后重试');
+        }
+      }).catch(function (err) {
+        console.error('[重置密码接口] 请求失败', err);
+        cby_set_msg('cby_reset_msg', '服务暂时不可用，请稍后重试');
+      }).then(function () {
+        cby_btn.disabled = false;
+        cby_btn.textContent = '重置密码';
       });
     });
   </script>

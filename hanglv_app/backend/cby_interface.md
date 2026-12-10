@@ -30,6 +30,7 @@
 | `/api/users` | POST | 2026-12-09 |
 | `/api/users/:id` | DELETE | 2026-12-09 |
 | `/api/orders/:id` | DELETE | 2026-12-09 |
+| `/api/users/reset-password` | POST | 2026-12-10 |
 
 ---
 
@@ -842,3 +843,45 @@ GET http://127.0.0.1:8309/api/orders
 
 - 失败响应：ID 非正整数时 `{ "code": 1, "msg": "订单ID不合法", "data": null }`；记录不存在时 `{ "code": 1, "msg": "订单不存在", "data": null }`
 - 修改时间：2026-12-09
+
+---
+
+## 21. 重置密码
+
+- 路径：`/api/users/reset-password`
+- 方法：`POST`
+- 请求参数（Body，`application/json`）：
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| cby_account | string | 是 | 登录账号 |
+| cby_phone | string | 是 | 注册时填写的手机号，用于身份验证 |
+| cby_new_password | string | 是 | 新密码，不少于 6 位 |
+
+- 请求示例：
+
+```json
+{
+  "cby_account": "zhangyuxin",
+  "cby_phone": "13900139001",
+  "cby_new_password": "newpw123456"
+}
+```
+
+- 响应格式（成功）：
+
+```json
+{
+  "code": 0,
+  "msg": "密码重置成功，请重新登录",
+  "data": { "cby_account": "zhangyuxin" }
+}
+```
+
+- 失败响应：
+  - 参数缺失：`{ "code": 1, "msg": "账号、手机号、新密码不能为空", "data": null }`
+  - 手机号格式错误：`{ "code": 1, "msg": "手机号格式不正确", "data": null }`
+  - 新密码不足 6 位：`{ "code": 1, "msg": "新密码不少于6位", "data": null }`
+  - 账号不存在：`{ "code": 1, "msg": "账号不存在", "data": null }`
+  - 手机号与账号不匹配：`{ "code": 1, "msg": "手机号与账号不匹配", "data": null }`
+- 修改时间：2026-12-10

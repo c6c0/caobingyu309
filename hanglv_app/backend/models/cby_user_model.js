@@ -40,10 +40,19 @@ async function cby_delete_user(cby_id) {
   return cby_result.affectedRows > 0;
 }
 
+async function cby_update_user_password(cby_id, cby_password) {
+  const [cby_result] = await cby_db.query(
+    'UPDATE cby_users SET cby_password = ? WHERE cby_id = ?',
+    [cby_password, cby_id]
+  );
+  return cby_result.affectedRows > 0;
+}
+
 module.exports = {
   cby_find_all_users,
   cby_find_user_by_account,
   cby_find_user_by_id,
   cby_create_user,
-  cby_delete_user
+  cby_delete_user,
+  cby_update_user_password
 };

@@ -73,9 +73,42 @@ async function cby_delete_user(req, res, next) {
   }
 }
 
+async function cby_reset_password(req, res, next) {
+  try {
+    const cby_body = req.body || {};
+    const cby_account = String(cby_body.cby_account || '').trim();
+    const cby_phone = String(cby_body.cby_phone || '').trim();
+    const cby_new_password = String(cby_body.cby_new_password || '');
+
+    if (!cby_account || !cby_phone || !cby_new_password) {
+      return res.json({ code: 1, msg: '账号、手机号、新密码不能为空', data: null });
+    }
+    if (!/^1\d{10}$/.test(cby_phone)) {
+      return res.json({ code: 1, msg: '手机号格式不正确', data: null });
+    }
+    if (cby_new_password.length < 6) {
+      return res.json({ code: 1, msg: '新密码不少于6位', data: null });
+    }
+
+    const cby_user = await cby_user_model.cby_find_user_by_account(cby_account);
+    if (!cby_user) {
+      return res.json({ code: 1, msg: '账号不存在', data: null });
+    }
+    if (String(cby_user.cby_phone || '') !== cby_phone) {
+      return res.json({ code: 1, msg: '手机号与账号不匹配', data: null });
+    }
+
+    await cby_user_model.cby_update_user_password(cby_user.cby_id, cby_new_password);
+    res.json({ code: 0, msg: '密码重置成功，请重新登录', data: { cby_account } });
+  } catch (cby_err) {
+    next(cby_err);
+  }
+}
+
 module.exports = {
   cby_get_users,
   cby_login,
   cby_create_user,
-  cby_delete_user
+  cby_delete_user,
+  cby_reset_password
 };

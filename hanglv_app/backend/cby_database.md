@@ -176,3 +176,22 @@ INSERT INTO cby_orders (cby_user_id, cby_type, cby_ref_id, cby_title, cby_passen
 | 操作 | 内容 | 结果 |
 | --- | --- | --- |
 | 追加订单 | cby_orders 新增 16 条近期订单（2026-12-04 至 2026-12-09） | 成功，订单总数变为 28 条 |
+
+## 五、后台录入登录账号（2026-12-10）
+
+在后台管理“用户管理”中录入 4 个可登录账号（`cby_created_at` 使用表默认值）：
+
+```sql
+USE cby_hanglv;
+
+INSERT INTO cby_users (cby_account, cby_password, cby_nickname, cby_phone, cby_level) VALUES
+('zhangyuxin', 'Zy2024@hanglv', '张雨欣', '13900139001', '白银会员'),
+('liuhaoran', 'Lhr2024@hanglv', '刘浩然', '13900139002', '普通会员'),
+('chenjiayi', 'Cjy2024@hanglv', '陈嘉怡', '13900139003', '黄金会员'),
+('yangzimo', 'Yzm2024@hanglv', '杨子墨', '13900139004', '普通会员');
+```
+
+| 操作 | 内容 | 结果 |
+| --- | --- | --- |
+| 插入用户 | cby_users 新增 4 条账号（ID 13-16），各账号均已验证可登录 | 成功，用户总数变为 14 条 |
+| 临时验证 | 注册验证账号 `cby_test_reg` 已删除，未保留测试数据 | 成功 |
