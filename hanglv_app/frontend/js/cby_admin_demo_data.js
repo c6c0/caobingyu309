@@ -3,13 +3,13 @@
 window.CBY_ADMIN_DEMO = {
   "dashboard": {
     "summary": {
-      "user_total": 19,
+      "user_total": 20,
       "flight_total": 16,
       "train_total": 16,
-      "order_total": 40,
-      "order_revenue": 37239.5,
-      "today_orders": 12,
-      "today_revenue": 9294
+      "order_total": 42,
+      "order_revenue": 39334.5,
+      "today_orders": 14,
+      "today_revenue": 11389
     },
     "trend": [
       {
@@ -51,14 +51,14 @@ window.CBY_ADMIN_DEMO = {
       {
         "date": "2026-12-10",
         "label": "12/10",
-        "count": 12,
-        "revenue": 9294
+        "count": 14,
+        "revenue": 11389
       }
     ],
     "order_status": [
       {
         "status": "已支付",
-        "count": 20
+        "count": 22
       },
       {
         "status": "已完成",
@@ -174,15 +174,15 @@ window.CBY_ADMIN_DEMO = {
         "cby_created_at": "2026-12-10 11:05:00"
       },
       {
-        "cby_id": 35,
-        "cby_user_id": 15,
-        "cby_nickname": "陈嘉怡",
+        "cby_id": 44,
+        "cby_user_id": 23,
+        "cby_nickname": "演示用户",
         "cby_type": "flight",
-        "cby_title": "广州 → 昆明 CZ3315",
-        "cby_passenger": "陈嘉怡",
-        "cby_amount": "860.00",
-        "cby_status": "待支付",
-        "cby_created_at": "2026-12-10 10:48:00"
+        "cby_title": "北京 → 成都 CA1875",
+        "cby_passenger": "演示用户",
+        "cby_amount": "1680.00",
+        "cby_status": "已支付",
+        "cby_created_at": "2026-12-10 10:54:41"
       }
     ],
     "top_routes": [
@@ -197,6 +197,11 @@ window.CBY_ADMIN_DEMO = {
         "revenue": "3496.00"
       },
       {
+        "cby_title": "北京 → 成都 CA1875",
+        "count": 2,
+        "revenue": "3360.00"
+      },
+      {
         "cby_title": "深圳 → 北京 HU7605",
         "count": 2,
         "revenue": "2840.00"
@@ -205,11 +210,6 @@ window.CBY_ADMIN_DEMO = {
         "cby_title": "上海 → 北京 MU5102",
         "count": 2,
         "revenue": "2700.00"
-      },
-      {
-        "cby_title": "北京 → 上海 CA1831",
-        "count": 2,
-        "revenue": "2560.00"
       }
     ]
   },
@@ -758,6 +758,30 @@ window.CBY_ADMIN_DEMO = {
         "cby_created_at": "2026-12-10 11:05:00"
       },
       {
+        "cby_id": 44,
+        "cby_user_id": 23,
+        "cby_type": "flight",
+        "cby_ref_id": 12,
+        "cby_title": "北京 → 成都 CA1875",
+        "cby_passenger": "演示用户",
+        "cby_id_card": "210202200001011234",
+        "cby_amount": "1680.00",
+        "cby_status": "已支付",
+        "cby_created_at": "2026-12-10 10:54:41"
+      },
+      {
+        "cby_id": 45,
+        "cby_user_id": 23,
+        "cby_type": "train",
+        "cby_ref_id": 14,
+        "cby_title": "广州南 → 长沙南 G6088",
+        "cby_passenger": "演示用户",
+        "cby_id_card": "210202200001011234",
+        "cby_amount": "415.00",
+        "cby_status": "已支付",
+        "cby_created_at": "2026-12-10 10:54:41"
+      },
+      {
         "cby_id": 35,
         "cby_user_id": 15,
         "cby_type": "flight",
@@ -1154,7 +1178,7 @@ window.CBY_ADMIN_DEMO = {
         "cby_created_at": "2026-11-20 10:12:00"
       }
     ],
-    "total": 40
+    "total": 42
   },
   "users": {
     "list": [
@@ -1309,15 +1333,23 @@ window.CBY_ADMIN_DEMO = {
         "cby_phone": "13800138021",
         "cby_level": "白金会员",
         "cby_created_at": "2026-12-10 10:17:28"
+      },
+      {
+        "cby_id": 23,
+        "cby_account": "1",
+        "cby_nickname": "演示用户",
+        "cby_phone": "13800138001",
+        "cby_level": "普通会员",
+        "cby_created_at": "2026-12-10 10:54:33"
       }
     ],
-    "total": 19
+    "total": 20
   },
-  "cby_generated_at": "2026-12-10T02:35:45.493Z",
+  "cby_generated_at": "2026-12-10T02:54:56.576Z",
   "cby_counts": {
     "flights": 16,
     "trains": 16,
-    "orders": 40,
-    "users": 19
+    "orders": 42,
+    "users": 20
   }
 };

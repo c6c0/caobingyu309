@@ -250,3 +250,23 @@ INSERT INTO cby_orders (cby_user_id, cby_type, cby_ref_id, cby_title, cby_passen
 | 插入用户 | cby_users 新增 5 个账号（ID 17-21），密码统一为 `Xxx2025@hanglv` 形式 | 成功，用户总数 19 条 |
 | 插入订单 | cby_orders 新增 12 条（ID 31-42），覆盖 待支付/已支付/已完成/已取消 | 成功，订单总数 40 条 |
 | 修正关联 | 12 条新订单 `cby_ref_id` 统一 +1，与航班/火车 ID 12-17 对应 | 成功，无孤立订单 |
+
+## 七、新增演示登录账号 1/1（2026-12-10）
+
+新增演示账号 `1`（密码 `1`），并为其补充 2 条行程订单，便于登录后直接查看行程页数据。
+
+```sql
+USE cby_hanglv;
+
+INSERT INTO cby_users (cby_account, cby_password, cby_nickname, cby_phone, cby_level) VALUES
+('1', '1', '演示用户', '13800138001', '普通会员');
+
+INSERT INTO cby_orders (cby_user_id, cby_type, cby_ref_id, cby_title, cby_passenger, cby_id_card, cby_amount, cby_status) VALUES
+(23, 'flight', 12, '北京 → 成都 CA1875', '演示用户', '210202200001011234', 1680.00, '已支付'),
+(23, 'train', 14, '广州南 → 长沙南 G6088', '演示用户', '210202200001011234', 415.00, '已支付');
+```
+
+| 操作 | 内容 | 结果 |
+| --- | --- | --- |
+| 插入用户 | cby_users 新增账号 `1`（密码 `1`，昵称“演示用户”），ID 23 | 成功，用户总数 20 条 |
+| 插入订单 | cby_orders 新增 2 条（ID 44-45，关联航班 12、火车 14） | 成功，订单总数 42 条 |
