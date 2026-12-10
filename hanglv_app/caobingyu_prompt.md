@@ -136,3 +136,13 @@
 **执行说明：** 启动本机 `C:\Program Files\MySQL\MySQL Workbench 8.0\MySQLWorkbench.exe`（已确认进程运行）。核对 `cby_hanglv` 四张业务表数据后，生成并导入新数据：6 条航班（CA1875、MU5678、CZ3315、HU7802、ZH9843、3U8633）、6 条火车（G1023、D3078、G6088、K1152、G7331、D6206）、5 个用户（wangxinyi、sunzhiyuan、hejiahui、tanmingze、xujingwen）、12 条订单（ID 31-42，状态覆盖待支付/已支付/已完成/已取消）。因历史测试记录删除导致航班、火车 ID 11 为空档，新记录实际 ID 为 12-17，已执行 `UPDATE cby_orders SET cby_ref_id = cby_ref_id + 1 WHERE cby_id BETWEEN 31 AND 42` 修正订单关联。通过后台接口复核：航班 16 条、火车 16 条、订单 40 条、用户 19 条，无孤立订单、订单标题与所关联班次一致、中文数据正常、用户列表不返回密码，仪表盘接口正常。SQL 已追加至 `backend/cby_database.md`。
 
 ---
+
+## 2026-12-10 11:20 | 大模型：DeepSeek-V4.1-Flash
+
+**提示词全文：**
+
+在线链接后台管理数据加载失败
+
+**执行说明：** 原因是在线页面由 GitHub Pages 以 HTTPS 托管，后台请求 `http://127.0.0.1:8309` 会被浏览器按混合内容拦截，而本地后端也不在公网。为让线上后台能正常显示数据，新增静态快照兜底：生成 `frontend/data/cby_admin_demo.json`（含仪表盘、航班 16 条、火车 16 条、订单 40 条、用户 19 条）；`frontend/js/cby_admin.js` 增加 `cby_admin_api()` 包装，接口请求失败时自动读取快照并返回同结构数据，同时显示提示条、禁用添加与删除（点击提示需启动本地后端）；`frontend/admin.html` 增加 `#cby_admin_demo_tip` 提示条，`frontend/css/cby_style.css` 增加对应样式。本地后端运行时仍走真实接口，增删功能不受影响。自检：JS 语法、快照 JSON 结构与计数、五个列表/仪表盘加载函数均已改用兜底封装。
+
+---

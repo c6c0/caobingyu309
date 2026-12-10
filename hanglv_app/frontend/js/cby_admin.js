@@ -1,4 +1,4 @@
-/* 姓名：曹炳宇 | 学号：24002120309 | 时间：2026-12-09 | 大模型：Kimi-K3.1-Pro */
+/* 姓名：曹炳宇 | 学号：24002120309 | 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash */
 /* =========================================================
  * 后台管理 / 数据仪表盘 JS - caobingyu
  * 功能：侧边栏切换、真实数据渲染、图表、各表增删操作
@@ -157,9 +157,51 @@ document.addEventListener('DOMContentLoaded', function () {
     }).join('');
   }
 
+  /* ---------- 静态演示兜底：无本地后端时读取数据快照 ---------- */
+  var cby_admin_demo = null;
+  var cby_admin_is_demo = false;
+
+  function cby_admin_show_demo_tip() {
+    if (cby_admin_is_demo) return;
+    cby_admin_is_demo = true;
+    var cby_tip = document.getElementById('cby_admin_demo_tip');
+    if (cby_tip) cby_tip.hidden = false;
+  }
+
+  function cby_admin_demo_key(path) {
+    if (path.indexOf('/admin/dashboard') >= 0) return 'dashboard';
+    if (path.indexOf('/flights') >= 0) return 'flights';
+    if (path.indexOf('/trains') >= 0) return 'trains';
+    if (path.indexOf('/orders') >= 0) return 'orders';
+    return 'users';
+  }
+
+  function cby_admin_load_demo() {
+    if (cby_admin_demo) return Promise.resolve(cby_admin_demo);
+    return fetch('data/cby_admin_demo.json').then(function (res) {
+      if (!res.ok) throw new Error('快照读取失败');
+      return res.json();
+    }).then(function (json) {
+      cby_admin_demo = json;
+      return json;
+    });
+  }
+
+  function cby_admin_api(path) {
+    return cby_fetch(path).catch(function (err) {
+      return cby_admin_load_demo().then(function (demo) {
+        var cby_key = cby_admin_demo_key(path);
+        if (!demo || !demo[cby_key]) throw err;
+        console.warn('[cby_admin] 接口不可用，改用静态快照：', cby_key);
+        cby_admin_show_demo_tip();
+        return { code: 0, msg: '静态演示数据', data: demo[cby_key] };
+      });
+    });
+  }
+
   function cby_load_dashboard() {
     var days = document.getElementById('cby_dash_days').value;
-    cby_fetch('/api/admin/dashboard?days=' + days).then(function (json) {
+    cby_admin_api('/api/admin/dashboard?days=' + days).then(function (json) {
       console.log('[cby_admin] 仪表盘数据：', json);
       if (json.code !== 0) { console.error('[cby_admin] 仪表盘加载失败：', json.msg); return; }
       var data = json.data;
@@ -176,7 +218,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function cby_load_flights() {
     var tbody = document.getElementById('cby_admin_tbody');
     if (!tbody) return;
-    cby_fetch('/api/flights').then(function (json) {
+    cby_admin_api('/api/flights').then(function (json) {
       console.log('[cby_admin] 航班列表：', json);
       if (json.code !== 0) {
         tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#999">' + json.msg + '</td></tr>';
@@ -207,7 +249,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function cby_load_trains() {
     var tbody = document.getElementById('cby_trains_tbody');
     if (!tbody) return;
-    cby_fetch('/api/trains').then(function (json) {
+    cby_admin_api('/api/trains').then(function (json) {
       console.log('[cby_admin] 火车列表：', json);
       if (json.code !== 0) {
         tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#999">' + json.msg + '</td></tr>';
@@ -238,7 +280,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function cby_load_orders() {
     var tbody = document.getElementById('cby_orders_tbody');
     if (!tbody) return;
-    cby_fetch('/api/orders').then(function (json) {
+    cby_admin_api('/api/orders').then(function (json) {
       console.log('[cby_admin] 订单列表：', json);
       if (json.code !== 0) {
         tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#999">' + json.msg + '</td></tr>';
@@ -268,7 +310,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function cby_load_users() {
     var tbody = document.getElementById('cby_users_tbody');
     if (!tbody) return;
-    cby_fetch('/api/users').then(function (json) {
+    cby_admin_api('/api/users').then(function (json) {
       console.log('[cby_admin] 用户列表：', json);
       if (json.code !== 0) {
         tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#999">' + json.msg + '</td></tr>';
@@ -379,6 +421,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function cby_submit_modal() {
     if (!cby_current_type) return;
+    if (cby_admin_is_demo) { cby_toast('静态演示数据仅支持查看，请启动本地后端后再添加'); return; }
     var config = CBY_FORMS[cby_current_type];
     var body = {};
     var valid = true;
@@ -438,6 +481,7 @@ document.addEventListener('DOMContentLoaded', function () {
   document.addEventListener('click', function (e) {
     var btn = e.target.closest('.cby_btn_del');
     if (!btn) return;
+    if (cby_admin_is_demo) { cby_toast('静态演示数据仅支持查看，请启动本地后端后再删除'); return; }
     var type = btn.getAttribute('data-type');
     var id = btn.getAttribute('data-id');
     var nameMap = { flight: '航班', train: '火车', order: '订单', user: '用户' };
@@ -462,6 +506,7 @@ document.addEventListener('DOMContentLoaded', function () {
   /* ---------- 事件绑定 ---------- */
   document.querySelectorAll('.cby_admin_btn--add').forEach(function (btn) {
     btn.addEventListener('click', function () {
+      if (cby_admin_is_demo) { cby_toast('静态演示数据仅支持查看，请启动本地后端后再添加'); return; }
       cby_open_modal(btn.getAttribute('data-type'));
     });
   });

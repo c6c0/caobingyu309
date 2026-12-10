@@ -791,3 +791,16 @@ input, select, textarea { font-family: inherit; font-size: inherit; outline: non
   border-radius: 6px; font-size: 13px; outline: none; transition: border-color .2s;
 }
 .cby_form_input:focus { border-color: var(--cao-primary); }
+
+/* 后台管理：静态演示数据提示（2026-12-10） */
+.cby_admin_demo_tip {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border: 1px solid #fcd34d;
+  border-radius: 8px;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.cby_admin_demo_tip code { color: #b45309; }
