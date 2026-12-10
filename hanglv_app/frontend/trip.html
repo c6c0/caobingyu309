@@ -32,6 +32,10 @@
     }
     .cby_trip_tab__count { margin-left: 2px; font-size: 13px; font-style: normal; }
     .cby_trip_more { width: 38px; border: 0; background: transparent; color: #374151; font-size: 24px; letter-spacing: 2px; cursor: pointer; }
+    .cby_trip_exit {
+      flex-shrink: 0; margin-right: 6px; padding: 6px 11px; border: 1px solid #e3e7ea; border-radius: 999px;
+      background: #fff; color: #6b7280; font-size: 12px; line-height: 1; cursor: pointer;
+    }
     .cby_trip_menu {
       position: absolute; right: 12px; top: 50px; padding: 6px; border-radius: 10px;
       background: #fff; box-shadow: 0 8px 28px rgba(30,50,70,.16);
@@ -146,6 +150,7 @@
         <button class="cby_trip_tab" type="button" data-view="history">已结束</button>
         <button class="cby_trip_tab" type="button" data-view="family">家人行程</button>
       </div>
+      <button class="cby_trip_exit" id="cby_trip_exit" type="button">退出登录</button>
       <button class="cby_trip_more" id="cby_trip_more" type="button" aria-label="行程账号菜单">···</button>
       <div class="cby_trip_menu" id="cby_trip_menu" hidden>
         <button id="cby_trip_logout" type="button">退出登录</button>
@@ -368,12 +373,15 @@
       cby_menu.hidden = !cby_menu.hidden;
     });
 
-    document.getElementById('cby_trip_logout').addEventListener('click', function () {
+    function cby_tripLogout() {
       localStorage.removeItem('cby_user');
       document.getElementById('cby_trip_menu').hidden = true;
       cby_tripShowLock();
       cby_toast('已退出登录，行程已锁定');
-    });
+    }
+
+    document.getElementById('cby_trip_logout').addEventListener('click', cby_tripLogout);
+    document.getElementById('cby_trip_exit').addEventListener('click', cby_tripLogout);
 
     document.getElementById('cby_trip_add').addEventListener('click', function () {
       cby_toast('可通过首页预订机票或火车票添加行程');
