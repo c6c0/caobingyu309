@@ -58,6 +58,15 @@
       min-height: 20px; margin: 4px 2px 0; color: #e85b4a; font-size: 13px; line-height: 1.5;
     }
     .cby_login_msg.is-ok { color: #1fbe55; }
+    /* 演示模式提示 */
+    .cby_login_tip {
+      margin-top: 12px; text-align: center; color: #9aa4b2; font-size: 12px;
+    }
+    /* 体验登录按钮 */
+    .cby_login_btn--demo {
+      margin-top: 8px; height: 44px; font-size: 15px; letter-spacing: 2px;
+      background: #fff; color: #1fbe55; border: 1px solid #1fbe55;
+    }
     /* 登录按钮 */
     .cby_login_btn {
       width: 100%; height: 48px; border-radius: 999px;
@@ -156,6 +165,9 @@
       <p class="cby_login_msg" id="cby_login_msg"></p>
 
       <button class="cby_login_btn" id="cby_login_btn" disabled>登 录</button>
+
+      <p class="cby_login_tip">体验登录：使用演示账号 caobingyu 直接进入</p>
+      <button class="cby_login_btn cby_login_btn--demo" id="cby_demo_login">体 验 登 录</button>
 
       <div class="cby_login_links">
         <a class="cby_forget" href="javascript:void(0)" id="cby_to_reset">忘记密码</a>
@@ -379,6 +391,40 @@
       }).then(function () {
         loginBtn.textContent = '登 录';
         refreshBtn();
+      });
+    });
+
+    // ============ 体验登录（演示账号） ============
+    document.getElementById('cby_demo_login').addEventListener('click', function () {
+      var cby_demo_btn = this;
+      var cby_demo_return = new URLSearchParams(location.search).get('from') === 'trip.html' ? 'trip.html' : 'index.html';
+      cby_demo_btn.disabled = true;
+      cby_demo_btn.textContent = '登录中…';
+
+      function cby_demo_go(cby_user) {
+        try {
+          localStorage.setItem('cby_user', JSON.stringify(cby_user));
+          localStorage.setItem('cby_last_account', cby_user.cby_account);
+        } catch (cby_err) {}
+        window.location.href = cby_demo_return;
+      }
+
+      cby_post('/api/login', { account: 'caobingyu', password: '123456' }).then(function (json) {
+        console.log('[体验登录返回]', json);
+        if (json.code !== 0) throw new Error(json.msg || '体验登录失败');
+        cby_demo_go(json.data);
+      }).catch(function (err) {
+        console.warn('[体验登录] 接口不可用，使用本地体验账号', err);
+        cby_demo_go({
+          cby_id: 1,
+          cby_account: 'caobingyu',
+          cby_nickname: '曹炳宇',
+          cby_phone: null,
+          cby_level: '黄金会员'
+        });
+      }).then(function () {
+        cby_demo_btn.disabled = false;
+        cby_demo_btn.textContent = '体 验 登 录';
       });
     });
 
