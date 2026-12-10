@@ -146,3 +146,13 @@
 **执行说明：** 原因是在线页面由 GitHub Pages 以 HTTPS 托管，后台请求 `http://127.0.0.1:8309` 会被浏览器按混合内容拦截，而本地后端也不在公网。为让线上后台能正常显示数据，新增静态快照兜底：生成 `frontend/data/cby_admin_demo.json`（含仪表盘、航班 16 条、火车 16 条、订单 40 条、用户 19 条）；`frontend/js/cby_admin.js` 增加 `cby_admin_api()` 包装，接口请求失败时自动读取快照并返回同结构数据，同时显示提示条、禁用添加与删除（点击提示需启动本地后端）；`frontend/admin.html` 增加 `#cby_admin_demo_tip` 提示条，`frontend/css/cby_style.css` 增加对应样式。本地后端运行时仍走真实接口，增删功能不受影响。自检：JS 语法、快照 JSON 结构与计数、五个列表/仪表盘加载函数均已改用兜底封装。
 
 ---
+
+## 2026-12-10 11:50 | 大模型：DeepSeek-V4.1-Flash
+
+**提示词全文：**
+
+将数据上传到githup中使其后台管理中的数据能完整展示
+
+**执行说明：** 把静态快照从“二次请求 JSON 文件”改为随页面脚本直接加载，消除线上读取快照失败的可能：新增 `frontend/js/cby_admin_demo_data.js`（挂载 `window.CBY_ADMIN_DEMO`，含仪表盘、航班 16 条、火车 16 条、订单 40 条、用户 19 条），`frontend/admin.html` 在 `cby_admin.js` 之前引入该脚本并给 CSS/JS 加 `v=20261210` 版本参数避免浏览器缓存旧文件；`cby_admin.js` 的 `cby_admin_load_demo()` 改为优先读取脚本内嵌数据，删除原 `frontend/data/cby_admin_demo.json`。接口可用时仍使用真实数据，接口不可用时用内嵌快照完整展示四个管理面板。自检：脚本语法、快照四项计数、脚本加载顺序（数据脚本先于 cby_admin.js）、版本参数均通过。
+
+---

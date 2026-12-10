@@ -178,13 +178,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function cby_admin_load_demo() {
     if (cby_admin_demo) return Promise.resolve(cby_admin_demo);
-    return fetch('data/cby_admin_demo.json').then(function (res) {
-      if (!res.ok) throw new Error('快照读取失败');
-      return res.json();
-    }).then(function (json) {
-      cby_admin_demo = json;
-      return json;
-    });
+    cby_admin_demo = window.CBY_ADMIN_DEMO || null;
+    return cby_admin_demo ? Promise.resolve(cby_admin_demo) : Promise.reject(new Error('静态数据未加载'));
   }
 
   function cby_admin_api(path) {

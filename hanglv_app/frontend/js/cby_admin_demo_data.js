@@ -1,5 +1,6 @@
-{
-  "cby_generated_at": "2026-12-10T02:23:13.403Z",
+/* 姓名：曹炳宇 | 学号：24002120309 | 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash */
+/* 后台管理静态数据快照：接口不可用时由 cby_admin.js 读取，保证线上可完整展示 */
+window.CBY_ADMIN_DEMO = {
   "dashboard": {
     "summary": {
       "user_total": 19,
@@ -1312,10 +1313,11 @@
     ],
     "total": 19
   },
+  "cby_generated_at": "2026-12-10T02:35:45.493Z",
   "cby_counts": {
     "flights": 16,
     "trains": 16,
     "orders": 40,
     "users": 19
   }
-}
+};
