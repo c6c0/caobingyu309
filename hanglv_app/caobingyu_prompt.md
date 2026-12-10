@@ -126,3 +126,13 @@
 **执行说明：** 完善登录体系的账号与密码功能。`frontend/login.html` 改为单页三面板：登录、创建账号、重置密码，原“创建账号”“忘记密码”死链改为面板切换；注册校验账号 3-20 位字母数字下划线、密码不少于 6 位、两次密码一致、昵称必填、手机号 11 位，调用 `POST /api/users` 入库并自动回填账号；找回密码校验账号与注册手机号后调用新增接口 `POST /api/users/reset-password` 重置密码，成功后回到登录面板；登录增加行内错误提示、按钮加载态、记住上次账号，密码框支持显示/隐藏。后端在 `cby_user_model.js` 新增 `cby_update_user_password`，`cby_user_controller.js` 新增 `cby_reset_password`（参数、手机号格式、账号存在性与手机号匹配校验），`cby_user_routes.js` 注册 `POST /users/reset-password`。后台“用户管理”沿用原有添加用户表单（登录账号 + 登录密码 + 昵称 + 手机号 + 会员等级），本次通过该流程录入 4 个可登录账号：`zhangyuxin / Zy2024@hanglv`、`liuhaoran / Lhr2024@hanglv`、`chenjiayi / Cjy2024@hanglv`、`yangzimo / Yzm2024@hanglv`。接口验证：已有账号登录、注册成功、重复账号拦截、注册后直接登录、手机号不匹配拦截、重置密码后旧密码失效新密码可登录、测试账号删除，全部通过；接口文档与建库 SQL 已分别追加至 `backend/cby_interface.md`、`backend/cby_database.md`。
 
 ---
+
+## 2026-12-10 10:40 | 大模型：DeepSeek-V4.1-Flash
+
+**提示词全文：**
+
+启动桌面的MySQL Workbench 8.0 CE 密码：680601将航班、火车、订单、用户的数据或者生成新的数据进行上传整合到航旅纵横网页APP后台管理中
+
+**执行说明：** 启动本机 `C:\Program Files\MySQL\MySQL Workbench 8.0\MySQLWorkbench.exe`（已确认进程运行）。核对 `cby_hanglv` 四张业务表数据后，生成并导入新数据：6 条航班（CA1875、MU5678、CZ3315、HU7802、ZH9843、3U8633）、6 条火车（G1023、D3078、G6088、K1152、G7331、D6206）、5 个用户（wangxinyi、sunzhiyuan、hejiahui、tanmingze、xujingwen）、12 条订单（ID 31-42，状态覆盖待支付/已支付/已完成/已取消）。因历史测试记录删除导致航班、火车 ID 11 为空档，新记录实际 ID 为 12-17，已执行 `UPDATE cby_orders SET cby_ref_id = cby_ref_id + 1 WHERE cby_id BETWEEN 31 AND 42` 修正订单关联。通过后台接口复核：航班 16 条、火车 16 条、订单 40 条、用户 19 条，无孤立订单、订单标题与所关联班次一致、中文数据正常、用户列表不返回密码，仪表盘接口正常。SQL 已追加至 `backend/cby_database.md`。
+
+---
