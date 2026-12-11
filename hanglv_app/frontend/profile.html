@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<!-- 姓名：曹炳宇 | 学号：24002120309 | 时间：2026-12-04 | 大模型：DeepSeek-V4.1-Flash -->
+<!-- 姓名：曹炳宇 | 学号：24002120309 | 时间：2026-12-11 | 大模型：Kimi-K3.1-Pro -->
 <!--
   航旅纵横仿站 - 个人设置页
   作者：曹炳宇   学号：24002120309
@@ -81,7 +81,8 @@
   <script src="js/cby_mine.js"></script>
   <script>
     document.getElementById('cby_logout').addEventListener('click', function () {
-      cby_toast('已退出登录（演示）');
+      localStorage.removeItem('cby_user');
+      cby_toast('已退出登录');
     });
   </script>
 </body>

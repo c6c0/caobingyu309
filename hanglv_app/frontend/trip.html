@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<!-- 姓名：曹炳宇 | 学号：24002120309 | 时间：2026-12-09 | 大模型：Kimi-K3.1-Pro -->
+<!-- 姓名：曹炳宇 | 学号：24002120309 | 时间：2026-12-11 | 大模型：Kimi-K3.1-Pro -->
 <!--
   航旅纵横仿站 - 行程页
   未登录时仅显示锁定层；登录后按当前用户查询订单并关联航班、火车数据
@@ -323,6 +323,8 @@
     function cby_tripLoad() {
       var cby_user = cby_trip_state.user;
       if (!cby_user) return;
+      cby_trip_state.loaded = false;
+      cby_trip_state.loading = true;
       document.getElementById('cby_trip_content').innerHTML = '<div class="cby_trip_loading">正在查询本人行程…</div>';
       Promise.all([
         cby_tripGetJson(cby_trip_apiBase + '/api/orders?cby_user_id=' + encodeURIComponent(cby_user.cby_id)),
@@ -332,9 +334,12 @@
         cby_trip_state.orders = cby_results[0];
         cby_trip_state.flights = cby_results[1];
         cby_trip_state.trains = cby_results[2];
+        cby_trip_state.loaded = true;
+        cby_trip_state.loading = false;
         cby_tripRender();
       }).catch(function (cby_err) {
         console.error('[行程页] 行程加载失败', cby_err);
+        cby_trip_state.loading = false;
         document.getElementById('cby_trip_content').innerHTML = cby_tripEmpty('行程暂时无法查询', '请检查服务是否启动后重试') +
           '<div style="text-align:center"><button class="cby_trip_retry" id="cby_trip_retry" type="button">重新查询</button></div>';
       });
@@ -345,6 +350,8 @@
       cby_trip_state.orders = [];
       cby_trip_state.flights = [];
       cby_trip_state.trains = [];
+      cby_trip_state.loaded = false;
+      cby_trip_state.loading = false;
       document.getElementById('cby_trip_content').innerHTML = '';
       document.getElementById('cby_trip_app').hidden = true;
       document.getElementById('cby_trip_lock').hidden = false;
@@ -387,15 +394,30 @@
       cby_toast('可通过首页预订机票或火车票添加行程');
     });
 
-    var cby_trip_user = cby_tripReadUser();
-    if (cby_trip_user) {
-      cby_trip_state.user = cby_trip_user;
+    function cby_tripSyncAuth() {
+      var cby_user = cby_tripReadUser();
+      if (!cby_user) {
+        cby_tripShowLock();
+        return;
+      }
+
+      var cby_app = document.getElementById('cby_trip_app');
+      var cby_sameUser = cby_trip_state.user && Number(cby_trip_state.user.cby_id) === Number(cby_user.cby_id);
+      cby_trip_state.user = cby_user;
       document.getElementById('cby_trip_lock').hidden = true;
-      document.getElementById('cby_trip_app').hidden = false;
-      cby_tripLoad();
-    } else {
-      cby_tripShowLock();
+      cby_app.hidden = false;
+
+      /* 首次进入或切换账号时重新查询；浏览器前进后退恢复页面时也重新校验登录态 */
+      if (!cby_sameUser || (!cby_trip_state.loaded && !cby_trip_state.loading)) {
+        cby_tripLoad();
+      }
     }
+
+    cby_tripSyncAuth();
+    window.addEventListener('pageshow', cby_tripSyncAuth);
+    window.addEventListener('storage', function (cby_event) {
+      if (cby_event.key === 'cby_user') cby_tripSyncAuth();
+    });
   </script>
 </body>
 </html>
