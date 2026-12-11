@@ -372,6 +372,21 @@
         }
       }).catch(function (err) {
         console.error('[登录接口] 请求失败', err);
+        /* 静态演示环境（如 GitHub Pages）无法访问本地后端，仅放行演示账号 1/1 */
+        if (account === '1' && pwd === '1') {
+          try {
+            localStorage.setItem('cby_user', JSON.stringify({
+              cby_id: 23,
+              cby_account: '1',
+              cby_nickname: '演示用户',
+              cby_phone: '13800138001',
+              cby_level: '普通会员'
+            }));
+            localStorage.setItem('cby_last_account', account);
+          } catch (cby_err) {}
+          window.location.href = cby_returnPage;
+          return;
+        }
         cby_set_msg('cby_login_msg', '登录服务暂时不可用，请稍后重试');
       }).then(function () {
         loginBtn.textContent = '登 录';

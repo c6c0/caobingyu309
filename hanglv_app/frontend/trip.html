@@ -171,6 +171,7 @@
   </nav>
 
   <script src="js/cby_common.js?v=20261210b"></script>
+  <script src="js/cby_admin_demo_data.js?v=20261211"></script>
   <script>
     var cby_trip_apiBase = (location.protocol === 'file:' || location.port !== '8309') ? 'http://127.0.0.1:8309' : '';
     var cby_trip_state = { user: null, orders: [], flights: [], trains: [], view: 'upcoming', historyType: 'all' };
@@ -339,10 +340,27 @@
         cby_tripRender();
       }).catch(function (cby_err) {
         console.error('[行程页] 行程加载失败', cby_err);
+        /* 静态演示环境无法访问本地后端时，使用内嵌快照渲染本人行程 */
+        if (cby_tripStaticFallback()) return;
         cby_trip_state.loading = false;
         document.getElementById('cby_trip_content').innerHTML = cby_tripEmpty('行程暂时无法查询', '请检查服务是否启动后重试') +
           '<div style="text-align:center"><button class="cby_trip_retry" id="cby_trip_retry" type="button">重新查询</button></div>';
       });
+    }
+
+    function cby_tripStaticFallback() {
+      var cby_demo = window.CBY_ADMIN_DEMO;
+      if (!cby_demo || !cby_demo.orders || !cby_demo.flights || !cby_demo.trains) return false;
+      var cby_uid = Number(cby_trip_state.user.cby_id);
+      cby_trip_state.orders = (cby_demo.orders.list || []).filter(function (cby_order) {
+        return Number(cby_order.cby_user_id) === cby_uid;
+      });
+      cby_trip_state.flights = cby_demo.flights.list || [];
+      cby_trip_state.trains = cby_demo.trains.list || [];
+      cby_trip_state.loaded = true;
+      cby_trip_state.loading = false;
+      cby_tripRender();
+      return true;
     }
 
     function cby_tripShowLock() {
