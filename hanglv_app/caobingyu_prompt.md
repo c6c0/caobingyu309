@@ -246,3 +246,15 @@
 在线链接的用户名/手机号：1，密码：1无法使用
 
 **执行说明：** 排查原因：GitHub Pages 为静态站点，登录接口指向本机 `http://127.0.0.1:8309`，被浏览器混合内容策略拦截且本机后端不在公网，因此线上无法登录。修复：登录页在接口不可用时，仅对演示账号 `1 / 1` 放行静态登录（写入 `cby_id = 23`、昵称“演示用户”的登录态并跳转），其他账号仍提示服务不可用；行程页引入内嵌数据快照 `js/cby_admin_demo_data.js`，接口不可用时按当前用户筛选订单并渲染行程，线上登录后可看到该账号的 2 条行程。校验：两页内联脚本语法通过、静态快照引用与兜底调用存在；本地接口 `1/1` 登录返回 `code = 0`、id 23。
+
+---
+
+## 2026-12-11 10:45 | 大模型：DeepSeek-V4.1-Flash
+
+**补充说明：** 排查过程中发现后端接口偶发 500，根因是 MySQL 8 的 `caching_sha2_password` 认证在未开启公钥获取时被 mysql2 拒绝（`PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`）。已在 `backend/config/cby_db.js` 连接池中开启 `allowPublicKeyRetrieval: true`（仅本机开发环境），重启后连续 3 次登录与航班列表接口均返回 `code = 0`。
+
+---
+
+## 2026-12-11 10:45 | 大模型：DeepSeek-V4.1-Flash
+
+**补充说明：** 排查过程中发现后端接口偶发 500，根因是 MySQL 8 的 `caching_sha2_password` 认证在未开启公钥获取时被 mysql2 拒绝（`PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`）。已在 `backend/config/cby_db.js` 连接池中开启 `allowPublicKeyRetrieval: true`（仅本机开发环境），重启后连续 3 次登录与航班列表接口均返回 `code = 0`。

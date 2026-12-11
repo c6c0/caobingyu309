@@ -17,7 +17,9 @@ const cby_pool = mysql.createPool({
   connectionLimit: 10,
   queueLimit: 0,
   charset: 'utf8mb4',
-  dateStrings: true
+  dateStrings: true,
+  /* MySQL 8 的 caching_sha2_password 首次认证需要获取服务端公钥，仅本机开发环境开启 */
+  allowPublicKeyRetrieval: true
 });
 
 module.exports = cby_pool.promise();
