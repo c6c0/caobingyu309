@@ -28,6 +28,17 @@
     }
     .cby_train_status--ontime { background: #dcfce7; color: #16a34a; }
     .cby_train_status--delay { background: #fee2e2; color: #ef4444; }
+    /* ------- 动态查询结果（读取后台数据） ------- */
+    .cby_status_result { padding: 0 4px; }
+    .cby_status_result:empty { display: none; }
+    .cby_status_count { font-size: 12px; color: var(--cao-text-sub); padding: 12px 0 4px; }
+    .cby_status_hit { background: #fff; border-radius: 12px; padding: 12px 14px; margin-top: 8px; box-shadow: 0 2px 10px rgba(30, 50, 70, 0.06); }
+    .cby_status_hit__head { display: flex; align-items: center; gap: 8px; }
+    .cby_status_hit__no { font-size: 16px; font-weight: 700; }
+    .cby_status_hit__airline { font-size: 12px; color: var(--cao-text-sub); }
+    .cby_status_hit__route { margin-top: 6px; font-size: 14px; }
+    .cby_status_hit__meta { margin-top: 4px; font-size: 12px; color: var(--cao-text-sub); }
+    .cby_status_empty { font-size: 13px; color: var(--cao-text-sub); padding: 14px 2px; }
   </style>
 </head>
 <body>
@@ -48,8 +59,8 @@
           <div class="cby_query_tab">按飞机编号</div>
         </div>
         <div class="cby_query_field">
-          <div class="cby_query_label">航班号</div>
-          <input class="cby_query_input" id="cby_flight_no" placeholder="请输入航班号，如CA1234或1234">
+          <div class="cby_query_label">航班号 / 城市 / 机场</div>
+          <input class="cby_query_input" id="cby_flight_no" placeholder="如 CA1234、北京、首都机场">
         </div>
         <div class="cby_query_field">
           <div class="cby_query_label">出发日期</div>
@@ -60,6 +71,7 @@
         </div>
         <div class="cby_sub cby_mt8">⚠ 国际航班请选择出发地当地日期</div>
         <button class="cby_query_btn cby_mt16" id="cby_query_btn">航班查询</button>
+        <div class="cby_status_result" id="cby_flight_result"></div>
       </div>
 
       <div style="margin:0 12px;border-radius:12px;overflow:hidden;position:relative">
@@ -131,8 +143,8 @@
           <div class="cby_query_tab">按出发到达站</div>
         </div>
         <div class="cby_query_field">
-          <div class="cby_query_label">车次号</div>
-          <input class="cby_query_input" id="cby_train_no" placeholder="请输入车次，如G101或D25">
+          <div class="cby_query_label">车次号 / 城市 / 车站</div>
+          <input class="cby_query_input" id="cby_train_no" placeholder="如 G101、上海、北京南站">
         </div>
         <div class="cby_query_field">
           <div class="cby_query_label">出发日期</div>
@@ -143,6 +155,7 @@
         </div>
         <div class="cby_sub cby_mt8">⚠ 支持高铁(G)、动车(D)、城际(C)、直达(Z)、特快(T)查询</div>
         <button class="cby_query_btn cby_mt16" id="cby_train_query_btn" style="background:#3b82f6">车次查询</button>
+        <div class="cby_status_result" id="cby_train_result"></div>
       </div>
 
       <!-- 火车快捷入口 -->
@@ -256,6 +269,7 @@
     </nav>
   </div>
 
+  <script src="js/cby_admin_demo_data.js"></script>
   <script src="js/cby_common.js"></script>
   <script>
     // 航班/火车 tab 切换
@@ -277,49 +291,95 @@
       return s.slice(0, 5);
     }
 
-    // 航班查询：调用 /api/flights，按航班号匹配
+    // 航班查询：优先调用 /api/flights（含后台新增与修改的数据），接口不可用时改用后台数据快照
+    function cby_status_demo(kind) {
+      var cby_saved = null;
+      try { cby_saved = JSON.parse(localStorage.getItem('cby_admin_demo_store_v1') || 'null'); } catch (cby_err) { cby_saved = null; }
+      var cby_bucket = (cby_saved && cby_saved[kind]) ? cby_saved[kind] : (window.CBY_ADMIN_DEMO || {})[kind];
+      return (cby_bucket && cby_bucket.list) ? cby_bucket.list : [];
+    }
+
+    function cby_status_load(kind) {
+      return cby_fetch(cby_apiBase + '/api/' + kind).then(function (json) {
+        console.log('[动态查询] 接口数据 ' + kind + '：', json);
+        var cby_list = (json.data && json.data.list) || [];
+        if (!cby_list.length) throw new Error('接口暂无数据');
+        return cby_list;
+      }).catch(function (err) {
+        console.warn('[动态查询] 接口不可用，改用后台数据快照：' + kind, err);
+        return cby_status_demo(kind);
+      });
+    }
+
+    function cby_status_match(row, keys, kw) {
+      return keys.some(function (key) {
+        return String(row[key] || '').toUpperCase().indexOf(kw) >= 0;
+      });
+    }
+
+    function cby_flight_item(f) {
+      return '<div class="cby_status_hit">' +
+        '<div class="cby_status_hit__head"><span class="cby_status_hit__no">' + f.cby_flight_no + '</span>' +
+        '<span class="cby_status_hit__airline">' + (f.cby_airline || '') + '</span></div>' +
+        '<div class="cby_status_hit__route">' + f.cby_dep_city + ' ' + (f.cby_dep_airport || '') + ' → ' + f.cby_arr_city + ' ' + (f.cby_arr_airport || '') + '</div>' +
+        '<div class="cby_status_hit__meta">' + cby_hm(f.cby_dep_time) + ' - ' + cby_hm(f.cby_arr_time) + '　状态：' + f.cby_status + '　准点率 ' + f.cby_ontime_rate + '%　¥' + Number(f.cby_price || 0).toFixed(2) + '</div>' +
+        '</div>';
+    }
+
+    function cby_train_item(t) {
+      return '<div class="cby_status_hit">' +
+        '<div class="cby_status_hit__head"><span class="cby_status_hit__no">' + t.cby_train_no + '</span>' +
+        '<span class="cby_status_hit__airline">' + (t.cby_seat_type || '') + '</span></div>' +
+        '<div class="cby_status_hit__route">' + t.cby_dep_city + ' ' + (t.cby_dep_station || '') + ' → ' + t.cby_arr_city + ' ' + (t.cby_arr_station || '') + '</div>' +
+        '<div class="cby_status_hit__meta">' + cby_hm(t.cby_dep_time) + ' - ' + cby_hm(t.cby_arr_time) + '　全程 ' + (t.cby_duration || '') + '　状态：' + t.cby_status + '　¥' + Number(t.cby_price || 0).toFixed(2) + '</div>' +
+        '</div>';
+    }
+
+    function cby_status_render(boxId, list, kind, kw) {
+      var box = document.getElementById(boxId);
+      if (!list.length) {
+        box.innerHTML = '<div class="cby_status_empty">未查询到与“' + kw + '”相关的' + (kind === 'flights' ? '航班' : '车次') + '，可先在后台管理中添加数据</div>';
+        return;
+      }
+      box.innerHTML = '<div class="cby_status_count">共 ' + list.length + ' 条结果</div>' +
+        list.map(kind === 'flights' ? cby_flight_item : cby_train_item).join('');
+    }
+
     document.getElementById('cby_query_btn').addEventListener('click', function(){
       var no = document.getElementById('cby_flight_no').value.trim().toUpperCase();
-      if(!no){ alert('请输入航班号'); return; }
-      cby_fetch(cby_apiBase + '/api/flights').then(function (json) {
-        console.log('[航班查询] 接口返回', json);
-        var hit = ((json.data && json.data.list) || []).filter(function (f) {
-          return String(f.cby_flight_no).toUpperCase() === no;
-        })[0];
-        if (hit) {
-          alert('【' + hit.cby_flight_no + '】' + hit.cby_airline + '\n' +
-            hit.cby_dep_city + ' ' + hit.cby_dep_airport + ' ' + cby_hm(hit.cby_dep_time) + ' → ' +
-            hit.cby_arr_city + ' ' + hit.cby_arr_airport + ' ' + cby_hm(hit.cby_arr_time) + '\n' +
-            '状态：' + hit.cby_status + '　准点率：' + hit.cby_ontime_rate + '%');
-        } else {
-          alert('未查询到 ' + no + ' 的航班信息');
-        }
+      if(!no){ alert('请输入航班号、城市或机场'); return; }
+      cby_status_load('flights').then(function (list) {
+        var hit = list.filter(function (f) {
+          return cby_status_match(f, ['cby_flight_no', 'cby_airline', 'cby_dep_city', 'cby_arr_city', 'cby_dep_airport', 'cby_arr_airport'], no);
+        });
+        cby_status_render('cby_flight_result', hit, 'flights', no);
       }).catch(function (err) {
-        console.error('[航班查询] 接口请求失败', err);
-        alert('后端接口未启动，暂时无法查询');
+        console.error('[航班查询] 查询失败', err);
+        alert('后端接口未启动，且本地无后台数据快照');
       });
     });
 
-    // 火车查询：调用 /api/trains，按车次匹配
+    // 火车查询：优先调用 /api/trains（含后台新增与修改的数据），接口不可用时改用后台数据快照
     document.getElementById('cby_train_query_btn').addEventListener('click', function(){
       var no = document.getElementById('cby_train_no').value.trim().toUpperCase();
-      if(!no){ alert('请输入车次号'); return; }
-      cby_fetch(cby_apiBase + '/api/trains').then(function (json) {
-        console.log('[火车查询] 接口返回', json);
-        var hit = ((json.data && json.data.list) || []).filter(function (t) {
-          return String(t.cby_train_no).toUpperCase() === no;
-        })[0];
-        if (hit) {
-          alert('【' + hit.cby_train_no + '】' + hit.cby_dep_station + ' → ' + hit.cby_arr_station + '\n' +
-            cby_hm(hit.cby_dep_time) + ' → ' + cby_hm(hit.cby_arr_time) + '　全程 ' + hit.cby_duration + '\n' +
-            hit.cby_seat_type + ' ¥' + hit.cby_price + '　状态：' + hit.cby_status);
-        } else {
-          alert('未查询到 ' + no + ' 次列车的信息');
-        }
+      if(!no){ alert('请输入车次号、城市或车站'); return; }
+      cby_status_load('trains').then(function (list) {
+        var hit = list.filter(function (t) {
+          return cby_status_match(t, ['cby_train_no', 'cby_dep_city', 'cby_arr_city', 'cby_dep_station', 'cby_arr_station', 'cby_seat_type'], no);
+        });
+        cby_status_render('cby_train_result', hit, 'trains', no);
       }).catch(function (err) {
-        console.error('[火车查询] 接口请求失败', err);
-        alert('后端接口未启动，暂时无法查询');
+        console.error('[火车查询] 查询失败', err);
+        alert('后端接口未启动，且本地无后台数据快照');
       });
+    });
+
+    // 回车即查询
+    document.getElementById('cby_flight_no').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') document.getElementById('cby_query_btn').click();
+    });
+    document.getElementById('cby_train_no').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') document.getElementById('cby_train_query_btn').click();
     });
   </script>
 </body>
