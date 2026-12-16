@@ -270,3 +270,12 @@ INSERT INTO cby_orders (cby_user_id, cby_type, cby_ref_id, cby_title, cby_passen
 | --- | --- | --- |
 | 插入用户 | cby_users 新增账号 `1`（密码 `1`，昵称“演示用户”），ID 23 | 成功，用户总数 20 条 |
 | 插入订单 | cby_orders 新增 2 条（ID 44-45，关联航班 12、火车 14） | 成功，订单总数 42 条 |
+
+---
+
+## 管理员账号设置（2026-12-16）
+
+```sql
+-- 将演示账号 1 设为管理员，仅管理员可修改后台业务数据
+UPDATE cby_users SET cby_level = '管理员' WHERE cby_account = '1';
+```

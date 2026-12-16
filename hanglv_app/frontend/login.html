@@ -355,7 +355,8 @@
         return;
       }
 
-      var cby_returnPage = new URLSearchParams(location.search).get('from') === 'trip.html' ? 'trip.html' : 'index.html';
+      var cby_from = new URLSearchParams(location.search).get('from');
+      var cby_returnPage = cby_from === 'trip.html' || cby_from === 'admin.html' ? cby_from : 'index.html';
       loginBtn.disabled = true;
       loginBtn.textContent = '登录中…';
       cby_post('/api/login', { account: account, password: pwd }).then(function (json) {
@@ -380,7 +381,7 @@
               cby_account: '1',
               cby_nickname: '演示用户',
               cby_phone: '13800138001',
-              cby_level: '普通会员'
+              cby_level: '管理员'
             }));
             localStorage.setItem('cby_last_account', account);
           } catch (cby_err) {}

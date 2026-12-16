@@ -19,8 +19,26 @@
     <header class="cby_admin_nav">
       <span class="cby_admin_nav__brand">航旅纵横 · 管理后台</span>
       <a class="cby_admin_nav__link" href="index.html">返回前台</a>
-      <span style="margin-left:auto;color:#94a3b8;font-size:13px">管理员：caobingyu</span>
+      <span style="margin-left:auto;color:#94a3b8;font-size:13px">管理员：<span id="cby_admin_user_name">未登录</span></span>
     </header>
+
+    <!-- 未登录或非管理员时的权限提示 -->
+    <section class="cby_admin_gate" id="cby_admin_gate" hidden>
+      <div class="cby_admin_gate__box">
+        <div class="cby_admin_gate__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="4" y="10" width="16" height="11" rx="2" fill="currentColor" stroke="none"/>
+            <path d="M8 10V7a4 4 0 0 1 8 0v3" stroke-width="2.2"/>
+          </svg>
+        </div>
+        <h2>后台管理需要管理员权限</h2>
+        <p>请使用管理员账号登录后，方可查看并修改航班、火车、订单、用户数据</p>
+        <div class="cby_admin_gate__actions">
+          <a class="cby_admin_btn cby_admin_btn--add" href="login.html?from=admin.html">登录管理员账号</a>
+          <a class="cby_admin_btn cby_admin_btn--plain" href="index.html">返回前台</a>
+        </div>
+      </div>
+    </section>
 
     <div class="cby_admin_wrap">
       <!-- 侧边栏 -->
@@ -220,8 +238,8 @@
     </div>
   </div>
 
-  <script src="js/cby_common.js?v=20261210"></script>
+  <script src="js/cby_common.js?v=20261216"></script>
   <script src="js/cby_admin_demo_data.js?v=20261210"></script>
-  <script src="js/cby_admin.js?v=20261210"></script>
+  <script src="js/cby_admin.js?v=20261216"></script>
 </body>
 </html>

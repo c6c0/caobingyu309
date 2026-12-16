@@ -5,6 +5,27 @@
  * ========================================================= */
 document.addEventListener('DOMContentLoaded', function () {
 
+  /* ---------- 管理员权限校验：仅管理员账号可进入后台 ---------- */
+  var cby_admin_user = null;
+  try {
+    cby_admin_user = JSON.parse(localStorage.getItem('cby_user') || 'null');
+  } catch (cby_err) {
+    cby_admin_user = null;
+  }
+
+  var cby_is_admin = !!(cby_admin_user && cby_admin_user.cby_account === '1' && cby_admin_user.cby_level === '管理员');
+  if (!cby_is_admin) {
+    var cby_gate = document.getElementById('cby_admin_gate');
+    cby_gate.hidden = false;
+    cby_gate.style.display = 'block';
+    document.querySelector('.cby_admin_wrap').style.display = 'none';
+    document.getElementById('cby_admin_user_name').textContent = cby_admin_user
+      ? (cby_admin_user.cby_nickname || cby_admin_user.cby_account) + '（非管理员）'
+      : '未登录';
+    return;
+  }
+  document.getElementById('cby_admin_user_name').textContent = cby_admin_user.cby_nickname + '（' + cby_admin_user.cby_account + '）';
+
   /* ---------- 工具函数 ---------- */
   function cby_fmt_money(n) {
     return Number(n || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -34,13 +55,16 @@ document.addEventListener('DOMContentLoaded', function () {
   function cby_post(url, body) {
     return fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-Cby-Admin-Id': String(cby_admin_user.cby_id) },
       body: JSON.stringify(body)
     }).then(function (res) { return res.json(); });
   }
 
   function cby_delete(url) {
-    return fetch(url, { method: 'DELETE' }).then(function (res) { return res.json(); });
+    return fetch(url, {
+      method: 'DELETE',
+      headers: { 'X-Cby-Admin-Id': String(cby_admin_user.cby_id) }
+    }).then(function (res) { return res.json(); });
   }
 
   /* ---------- 侧边栏菜单切换 ---------- */

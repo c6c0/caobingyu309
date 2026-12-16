@@ -1339,7 +1339,7 @@ window.CBY_ADMIN_DEMO = {
         "cby_account": "1",
         "cby_nickname": "演示用户",
         "cby_phone": "13800138001",
-        "cby_level": "普通会员",
+        "cby_level": "管理员",
         "cby_created_at": "2026-12-10 10:54:33"
       }
     ],

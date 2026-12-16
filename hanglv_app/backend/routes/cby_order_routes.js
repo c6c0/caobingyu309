@@ -4,11 +4,12 @@
  */
 const express = require('express');
 const cby_order_controller = require('../controllers/cby_order_controller');
+const { cby_require_admin } = require('../middlewares/cby_admin_auth');
 
 const cby_router = express.Router();
 
 cby_router.get('/orders', cby_order_controller.cby_get_orders);
 cby_router.post('/orders', cby_order_controller.cby_create_order);
-cby_router.delete('/orders/:id', cby_order_controller.cby_delete_order);
+cby_router.delete('/orders/:id', cby_require_admin, cby_order_controller.cby_delete_order);
 
 module.exports = cby_router;

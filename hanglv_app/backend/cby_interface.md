@@ -969,3 +969,37 @@ GET http://127.0.0.1:8309/api/orders
 - 演示账号：账号 `1`，密码 `1`，昵称“演示用户”，ID 23，已为其配置 2 条行程订单。
 - 未登录访问行程页：显示模糊遮罩 + 锁图标 + “登录账号 解锁特权”按钮，点击跳转 `login.html?from=trip.html`；登录成功后回到行程页并按当前账号查询订单。
 - 修改时间：2026-12-10
+
+---
+
+## 17. 后台管理写操作的管理员权限校验（2026-12-16）
+
+以下写接口新增请求头 `X-Cby-Admin-Id`（登录用户在 `cby_users` 中的主键 ID），后端校验该用户 `cby_level = '管理员'` 后才执行：
+
+| 接口路径 | 方法 | 说明 |
+| --- | --- | --- |
+| `/api/flights` | POST | 新增航班 |
+| `/api/flights/:id` | DELETE | 删除航班 |
+| `/api/trains` | POST | 新增火车 |
+| `/api/trains/:id` | DELETE | 删除火车 |
+| `/api/users` | POST | 新增用户 |
+| `/api/users/:id` | DELETE | 删除用户 |
+| `/api/orders/:id` | DELETE | 删除订单 |
+
+请求头示例：
+
+```http
+X-Cby-Admin-Id: 23
+```
+
+未携带或用户非管理员时的响应：
+
+```json
+{ "code": 1, "msg": "无管理员权限，禁止修改数据", "data": null }
+```
+
+未登录（未携带请求头）时的响应：
+
+```json
+{ "code": 1, "msg": "请先使用管理员账号登录后台", "data": null }
+```
