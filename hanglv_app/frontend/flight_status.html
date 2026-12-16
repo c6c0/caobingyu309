@@ -291,7 +291,7 @@
       return s.slice(0, 5);
     }
 
-    // 航班查询：优先调用 /api/flights（含后台新增与修改的数据），接口不可用时改用后台数据快照
+    // 航班查询：接口数据 + 后台在浏览器本地新增/删除的数据，合并后再搜索
     function cby_status_demo(kind) {
       var cby_saved = null;
       try { cby_saved = JSON.parse(localStorage.getItem('cby_admin_demo_store_v1') || 'null'); } catch (cby_err) { cby_saved = null; }
@@ -299,12 +299,33 @@
       return (cby_bucket && cby_bucket.list) ? cby_bucket.list : [];
     }
 
+    // 去重用的业务主键：航班号/车次号 + 出发到达 + 出发时间
+    function cby_status_key(kind, row) {
+      return kind === 'flights'
+        ? [row.cby_flight_no, row.cby_dep_city, row.cby_arr_city, row.cby_dep_time].join('|')
+        : [row.cby_train_no, row.cby_dep_city, row.cby_arr_city, row.cby_dep_time].join('|');
+    }
+
+    // 合并接口数据与后台本地数据，保证后台新增/修改的记录一定能被搜到
+    function cby_status_merge(kind, cby_api_list) {
+      var cby_seen = {};
+      var cby_out = [];
+      cby_api_list.concat(cby_status_demo(kind)).forEach(function (row) {
+        var cby_k = cby_status_key(kind, row);
+        if (cby_seen[cby_k]) return;
+        cby_seen[cby_k] = 1;
+        cby_out.push(row);
+      });
+      console.log('[动态查询] 数据合并 ' + kind + '：接口 ' + cby_api_list.length + ' 条 + 后台本地数据，合计 ' + cby_out.length + ' 条');
+      return cby_out;
+    }
+
     function cby_status_load(kind) {
       return cby_fetch(cby_apiBase + '/api/' + kind).then(function (json) {
         console.log('[动态查询] 接口数据 ' + kind + '：', json);
         var cby_list = (json.data && json.data.list) || [];
         if (!cby_list.length) throw new Error('接口暂无数据');
-        return cby_list;
+        return cby_status_merge(kind, cby_list);
       }).catch(function (err) {
         console.warn('[动态查询] 接口不可用，改用后台数据快照：' + kind, err);
         return cby_status_demo(kind);
