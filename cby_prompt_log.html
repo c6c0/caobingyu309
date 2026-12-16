@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<!-- 姓名：曹炳宇 | 学号：24002120309 | 时间：2026-12-16 | 大模型：Trae-CN-Proprietary -->
+<!-- 提示词日志：汇总 d:\WEB前端设计 下所有提示词记录文件 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>提示词日志 · 高级网页设计 · 课堂实践</title>
+  <style>
+    :root {
+      --cby-bg: #F2F1ED;
+      --cby-text: #1A1A1A;
+      --cby-muted: #6B6B6B;
+      --cby-border: #E4E2DB;
+      --cby-hero: #2E5C7E;
+      --cby-brand: #2B6459;
+      --cby-gold: #C9A96E;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Georgia", "Cambria", "Times New Roman", serif;
+      background: var(--cby-bg);
+      color: var(--cby-text);
+      line-height: 1.6;
+    }
+    .cby_page { max-width: 1040px; margin: 0 auto; padding: 28px 40px 80px; }
+
+    .cby_topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding-bottom: 16px; border-bottom: 1px solid var(--cby-border);
+      font-family: "Helvetica Neue", Arial, sans-serif; font-size: 0.78rem;
+      letter-spacing: 0.12em; color: var(--cby-brand);
+    }
+    .cby_topbar__brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.16em; }
+    .cby_topbar__diamond { width: 9px; height: 9px; flex-shrink: 0; background: #E8563F; transform: rotate(45deg); }
+    .cby_topbar__right { display: flex; align-items: center; gap: 18px; }
+    .cby_topbar__meta { color: var(--cby-muted); letter-spacing: 0.1em; }
+    .cby_back_home { color: var(--cby-brand); text-decoration: none; letter-spacing: 0.1em; }
+    .cby_back_home:hover { color: var(--cby-gold); }
+
+    .cby_log_hero {
+      position: relative; overflow: hidden; margin-top: 26px; padding: 42px 48px 44px;
+      border-radius: 6px; background: var(--cby-hero); color: #fff;
+    }
+    .cby_log_hero__eyebrow { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; color: #E3C76B; margin-bottom: 16px; }
+    .cby_log_hero__title { font-size: clamp(2rem, 4.4vw, 2.9rem); font-weight: 400; line-height: 1.25; }
+    .cby_log_hero__desc { max-width: 34em; margin-top: 16px; font-size: 0.96rem; color: rgba(255, 255, 255, 0.9); }
+    .cby_log_hero__arcs { position: absolute; right: -90px; bottom: -150px; width: 380px; height: 380px; pointer-events: none; }
+    .cby_log_hero__arcs i { position: absolute; inset: 0; border-radius: 50%; border: 24px solid rgba(255, 255, 255, 0.06); }
+    .cby_log_hero__arcs i:nth-child(2) { inset: 64px; }
+    .cby_log_hero__arcs i:nth-child(3) { inset: 128px; }
+
+    .cby_stat_row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 26px; }
+    .cby_stat_card {
+      flex: 1 1 160px; padding: 16px 18px; border: 1px solid var(--cby-border);
+      background: #fff; border-radius: 4px;
+    }
+    .cby_stat_card__num { font-size: 1.5rem; font-weight: 700; color: var(--cby-hero); }
+    .cby_stat_card__label {
+      margin-top: 4px; font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.72rem; letter-spacing: 0.1em; color: var(--cby-muted);
+    }
+
+    .cby_log_section { margin-top: 52px; }
+    .cby_log_section__head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--cby-border);
+    }
+    .cby_log_section__title { font-size: 1.45rem; font-weight: 400; letter-spacing: 0.03em; }
+    .cby_log_section__count {
+      font-family: "Helvetica Neue", Arial, sans-serif; font-size: 0.75rem;
+      letter-spacing: 0.1em; color: var(--cby-muted);
+    }
+
+    .cby_log_item {
+      display: flex; gap: 0; margin-top: 16px; background: #fff;
+      border: 1px solid var(--cby-border); border-radius: 4px;
+    }
+    .cby_log_item__idx {
+      display: flex; align-items: flex-start; justify-content: center;
+      width: 74px; flex-shrink: 0; padding: 20px 0 0; border-right: 1px solid var(--cby-border);
+      font-family: "Helvetica Neue", Arial, sans-serif; font-size: 0.85rem;
+      letter-spacing: 0.08em; color: var(--cby-gold);
+    }
+    .cby_log_item__main { flex: 1; min-width: 0; padding: 18px 24px 20px; }
+    .cby_log_item__meta {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      font-family: "Helvetica Neue", Arial, sans-serif; font-size: 0.72rem;
+      letter-spacing: 0.06em; color: var(--cby-muted);
+    }
+    .cby_log_item__time { color: var(--cby-hero); font-weight: 700; }
+    .cby_log_item__model {
+      padding: 2px 8px; border-radius: 3px; background: #EFF3F7; color: #3F5A73;
+    }
+    .cby_log_item__text {
+      margin-top: 10px; font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.92rem; line-height: 1.75; white-space: pre-wrap; word-break: break-word;
+    }
+    .cby_log_item__src {
+      margin-top: 12px; font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.7rem; letter-spacing: 0.06em; color: #9AA4AE;
+    }
+    .cby_log_empty { padding: 60px 0; text-align: center; color: var(--cby-muted); }
+    .cby_footer {
+      margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--cby-border);
+      text-align: center; font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.75rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--cby-muted);
+    }
+
+    @media (max-width: 600px) {
+      .cby_page { padding: 20px 18px 56px; }
+      .cby_log_hero { padding: 30px 22px 32px; }
+      .cby_topbar__meta { display: none; }
+      .cby_log_item__idx { width: 46px; font-size: 0.76rem; }
+      .cby_log_item__main { padding: 16px 16px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cby_page">
+    <div class="cby_topbar">
+      <span class="cby_topbar__brand"><span class="cby_topbar__diamond"></span>CBY / PROMPT LOG</span>
+      <span class="cby_topbar__right">
+        <span class="cby_topbar__meta">高级网页设计 · 提示词日志</span>
+        <a class="cby_back_home" href="index.html">← 返回首页</a>
+      </span>
+    </div>
+
+    <header class="cby_log_hero">
+      <div class="cby_log_hero__eyebrow">曹炳宇的学习档案 · 2026</div>
+      <h1 class="cby_log_hero__title">提示词日志</h1>
+      <p class="cby_log_hero__desc">汇总 D:\WEB前端设计 下全部提示词记录文件，按时间倒序归档每一次向 AI 下达的指令。</p>
+      <div class="cby_log_hero__arcs" aria-hidden="true"><i></i><i></i><i></i></div>
+    </header>
+
+    <div class="cby_stat_row" id="cby_log_stats"></div>
+    <div id="cby_log_body"></div>
+
+    <footer class="cby_footer">© MMXXVI · 曹炳宇 CBY · Designed with Care</footer>
+  </div>
+
+  <script src="cby_prompt_log_data.js"></script>
+  <script>
+    (function () {
+      var cby_data = window.CBY_PROMPT_LOG || { total: 0, sources: [], entries: [] };
+
+      /* 顶部统计卡片 */
+      var cby_stats = document.getElementById('cby_log_stats');
+      var cby_stat_list = [
+        { num: cby_data.total, label: '提示词条数' },
+        { num: cby_data.sources.length, label: '来源文件' },
+        { num: cby_data.sources.filter(function (s) { return s.count > 0; }).length, label: '有记录的文件' }
+      ];
+      cby_stat_list.forEach(function (item) {
+        var box = document.createElement('div');
+        box.className = 'cby_stat_card';
+        var num = document.createElement('div');
+        num.className = 'cby_stat_card__num';
+        num.textContent = item.num;
+        var label = document.createElement('div');
+        label.className = 'cby_stat_card__label';
+        label.textContent = item.label;
+        box.appendChild(num);
+        box.appendChild(label);
+        cby_stats.appendChild(box);
+      });
+
+      var cby_body = document.getElementById('cby_log_body');
+      if (!cby_data.entries.length) {
+        var empty = document.createElement('div');
+        empty.className = 'cby_log_empty';
+        empty.textContent = '暂未读取到提示词数据，请确认 cby_prompt_log_data.js 是否存在。';
+        cby_body.appendChild(empty);
+        return;
+      }
+
+      /* 按来源项目分组，组序与数据源顺序一致 */
+      var cby_groups = [];
+      var cby_group_map = {};
+      cby_data.sources.forEach(function (s) {
+        if (!s.count) return;
+        cby_group_map[s.project] = { name: s.project, file: s.file, list: [] };
+        cby_groups.push(cby_group_map[s.project]);
+      });
+      cby_data.entries.forEach(function (e) {
+        var g = cby_group_map[e.project];
+        if (!g) {
+          g = { name: e.project || '其它', file: e.src, list: [] };
+          cby_group_map[e.project] = g;
+          cby_groups.push(g);
+        }
+        g.list.push(e);
+      });
+
+      var cby_index = 0;
+      cby_groups.forEach(function (group) {
+        if (!group.list.length) return;
+        var section = document.createElement('section');
+        section.className = 'cby_log_section';
+
+        var head = document.createElement('div');
+        head.className = 'cby_log_section__head';
+        var title = document.createElement('h2');
+        title.className = 'cby_log_section__title';
+        title.textContent = group.name;
+        var count = document.createElement('span');
+        count.className = 'cby_log_section__count';
+        count.textContent = group.file + ' · ' + group.list.length + ' 条';
+        head.appendChild(title);
+        head.appendChild(count);
+        section.appendChild(head);
+
+        group.list.forEach(function (entry) {
+          cby_index += 1;
+          var item = document.createElement('article');
+          item.className = 'cby_log_item';
+
+          var idx = document.createElement('div');
+          idx.className = 'cby_log_item__idx';
+          idx.textContent = String(cby_index).padStart(3, '0');
+          item.appendChild(idx);
+
+          var main = document.createElement('div');
+          main.className = 'cby_log_item__main';
+
+          var meta = document.createElement('div');
+          meta.className = 'cby_log_item__meta';
+          var time = document.createElement('span');
+          time.className = 'cby_log_item__time';
+          time.textContent = entry.t || '时间未记录';
+          var model = document.createElement('span');
+          model.className = 'cby_log_item__model';
+          model.textContent = entry.m || '模型未记录';
+          meta.appendChild(time);
+          meta.appendChild(model);
+          main.appendChild(meta);
+
+          var text = document.createElement('div');
+          text.className = 'cby_log_item__text';
+          text.textContent = entry.text;
+          main.appendChild(text);
+
+          var src = document.createElement('div');
+          src.className = 'cby_log_item__src';
+          src.textContent = '来源：' + entry.src;
+          main.appendChild(src);
+
+          item.appendChild(main);
+          section.appendChild(item);
+        });
+
+        cby_body.appendChild(section);
+      });
+
+      console.log('[提示词日志] 共加载 ' + cby_index + ' 条，来源文件 ' + cby_data.sources.length + ' 个');
+    })();
+  </script>
+</body>
+</html>

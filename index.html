@@ -3,16 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ATELIER · 图标设计工坊</title>
+  <title>高级网页设计 · 课堂实践</title>
   <style>
     :root {
-      --wy-bg: #FAF7F2;
+      --wy-bg: #F2F1ED;
       --wy-bg-dark: #1A1A1A;
       --wy-text: #1A1A1A;
       --wy-text-muted: #6B6B6B;
       --wy-accent: #C9A96E;
       --wy-accent-dark: #8B7355;
-      --wy-border: #E8E2D9;
+      --wy-border: #E4E2DB;
+      --wy-hero: #2E5C7E;
+      --wy-brand: #2B6459;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -26,51 +28,144 @@
     }
 
     .cby_main {
-      max-width: 960px;
+      max-width: 1040px;
       margin: 0 auto;
-      padding: 80px 40px;
+      padding: 28px 40px 80px;
     }
 
-    .cby_brand {
-      text-align: center;
-      margin-bottom: 80px;
-    }
-
-    .cby_brand_mark {
-      display: inline-block;
+    /* ------- 顶部信息栏 ------- */
+    .cby_topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--wy-border);
       font-family: "Helvetica Neue", Arial, sans-serif;
-      font-size: 0.75rem;
-      letter-spacing: 0.4em;
-      text-transform: uppercase;
-      color: var(--wy-accent-dark);
-      margin-bottom: 24px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--wy-accent);
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      color: var(--wy-brand);
     }
-
-    .cby_brand h1 {
-      font-size: clamp(2.5rem, 6vw, 4.5rem);
-      font-weight: 400;
-      letter-spacing: 0.08em;
-      margin-bottom: 16px;
+    .cby_topbar__brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
     }
-
-    .cby_brand p {
-      font-size: 1.05rem;
+    .cby_topbar__diamond {
+      width: 9px;
+      height: 9px;
+      flex-shrink: 0;
+      background: #E8563F;
+      transform: rotate(45deg);
+    }
+    .cby_topbar__meta {
       color: var(--wy-text-muted);
-      font-style: italic;
+      letter-spacing: 0.1em;
+    }
+
+    /* ------- 主视觉横幅 ------- */
+    .cby_hero {
+      position: relative;
+      overflow: hidden;
+      margin-top: 26px;
+      padding: 54px 56px 58px;
+      border-radius: 6px;
+      background: var(--wy-hero);
+      color: #fff;
+    }
+    .cby_hero__inner { position: relative; z-index: 1; }
+    .cby_hero__eyebrow {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #E3C76B;
+      margin-bottom: 20px;
+    }
+    .cby_hero__title {
+      font-size: clamp(2.3rem, 5.6vw, 4rem);
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: 0.02em;
+    }
+    .cby_hero__desc {
+      max-width: 30em;
+      margin-top: 24px;
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.92);
+    }
+    .cby_hero__arcs {
+      position: absolute;
+      right: -70px;
+      bottom: -130px;
+      width: 430px;
+      height: 430px;
+      pointer-events: none;
+    }
+    .cby_hero__arcs i {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 26px solid rgba(255, 255, 255, 0.06);
+    }
+    .cby_hero__arcs i:nth-child(2) { inset: 72px; }
+    .cby_hero__arcs i:nth-child(3) { inset: 144px; }
+
+    /* ------- 目录区标题 ------- */
+    .cby_section_head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin: 62px 0 26px;
+    }
+    .cby_section_head__title {
+      font-size: 1.9rem;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+    }
+    .cby_section_head__desc {
+      max-width: 22em;
+      text-align: right;
+      font-size: 0.82rem;
+      line-height: 1.7;
+      color: var(--wy-text-muted);
     }
 
     .cby_nav_list {
       list-style: none;
       display: grid;
       gap: 24px;
+      counter-reset: cby_idx;
     }
 
     .cby_nav_item {
+      display: flex;
+      align-items: stretch;
+      counter-increment: cby_idx;
       border: 1px solid var(--wy-border);
       background: #fff;
       transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+    }
+
+    /* 模块序号：01、02…… */
+    .cby_nav_item::before {
+      content: counter(cby_idx, decimal-leading-zero);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 74px;
+      flex-shrink: 0;
+      border-right: 1px solid var(--wy-border);
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.08em;
+      color: var(--wy-accent);
+    }
+
+    .cby_nav_item:hover::before {
+      color: var(--wy-accent-dark);
     }
 
     .cby_nav_item:hover {
@@ -81,9 +176,11 @@
 
     .cby_nav_link {
       display: flex;
+      flex: 1;
+      min-width: 0;
       justify-content: space-between;
       align-items: center;
-      padding: 32px 40px;
+      padding: 32px 40px 32px 30px;
       text-decoration: none;
       color: var(--wy-text);
     }
@@ -119,6 +216,38 @@
       transform: translateX(8px);
     }
 
+    /* ------- 后续模块占位 ------- */
+    .cby_nav_more {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 24px;
+      padding: 30px 28px;
+      border: 1px dashed var(--wy-border);
+      background: rgba(255, 255, 255, 0.5);
+      color: var(--wy-text-muted);
+      text-align: center;
+    }
+    .cby_nav_more__mark {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      border: 1px solid var(--wy-accent);
+      color: var(--wy-accent);
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+    .cby_nav_more__text {
+      font-size: 0.92rem;
+      letter-spacing: 0.04em;
+    }
+
     .cby_footer {
       text-align: center;
       margin-top: 80px;
@@ -130,19 +259,37 @@
     }
 
     @media (max-width: 600px) {
-      .cby_main { padding: 48px 20px; }
+      .cby_main { padding: 20px 20px 56px; }
+      .cby_hero { padding: 34px 24px 38px; }
+      .cby_hero__arcs { right: -120px; bottom: -160px; }
+      .cby_section_head { flex-direction: column; align-items: flex-start; margin: 44px 0 22px; }
+      .cby_section_head__desc { text-align: left; }
       .cby_nav_link { padding: 24px 20px; flex-direction: column; align-items: flex-start; gap: 16px; }
+      .cby_nav_item::before { width: 48px; font-size: 0.78rem; }
       .cby_nav_arrow { align-self: flex-end; }
     }
   </style>
 </head>
 <body>
   <main class="cby_main">
-    <header class="cby_brand">
-      <div class="cby_brand_mark">ATELIER · ICONOGRAPHY</div>
-      <h1>图标设计工坊</h1>
-      <p>两种经典图标方案 · 字体与矢量的对话</p>
+    <div class="cby_topbar">
+      <span class="cby_topbar__brand"><span class="cby_topbar__diamond"></span>CBY / CLASSROOM PRACTICE</span>
+      <span class="cby_topbar__meta">高级网页设计 · 课堂目录</span>
+    </div>
+
+    <header class="cby_hero">
+      <div class="cby_hero__inner">
+        <div class="cby_hero__eyebrow">曹炳宇的学习档案 · 2026</div>
+        <h1 class="cby_hero__title">高级网页设计<br>课堂实践</h1>
+        <p class="cby_hero__desc">从布局、图标到交互，把每一次课堂练习整理成可以浏览、可以回看的网页作品集。</p>
+      </div>
+      <div class="cby_hero__arcs" aria-hidden="true"><i></i><i></i><i></i></div>
     </header>
+
+    <div class="cby_section_head">
+      <h2 class="cby_section_head__title">课堂目录</h2>
+      <p class="cby_section_head__desc">已完成的模块可以直接进入，正在生长的内容会在这里继续留下位置。</p>
+    </div>
 
     <nav>
       <ul class="cby_nav_list">
@@ -160,15 +307,6 @@
             <span class="cby_nav_info">
               <span class="cby_nav_title">Lucide</span>
               <span class="cby_nav_desc">矢量图标 · SVG</span>
-            </span>
-            <span class="cby_nav_arrow">→</span>
-          </a>
-        </li>
-        <li class="cby_nav_item">
-          <a class="cby_nav_link" href="iconfont-3.html">
-            <span class="cby_nav_info">
-              <span class="cby_nav_title">移动端底部导航</span>
-              <span class="cby_nav_desc">iconfont 字体图标 · 徽章与红点</span>
             </span>
             <span class="cby_nav_arrow">→</span>
           </a>
@@ -210,15 +348,6 @@
           </a>
         </li>
         <li class="cby_nav_item">
-          <a class="cby_nav_link" href="cby_car.html">
-            <span class="cby_nav_info">
-              <span class="cby_nav_title">新车上市选项卡（曹炳宇版）</span>
-              <span class="cby_nav_desc">课堂测试 4.jpg 一比一还原 · cby_ 命名</span>
-            </span>
-            <span class="cby_nav_arrow">→</span>
-          </a>
-        </li>
-        <li class="cby_nav_item">
           <a class="cby_nav_link" href="作业/c0601.html">
             <span class="cby_nav_info">
               <span class="cby_nav_title">事件的冒泡与捕获</span>
@@ -241,15 +370,6 @@
             <span class="cby_nav_info">
               <span class="cby_nav_title">抓小球小游戏</span>
               <span class="cby_nav_desc">作业 · 2 分钟限时 · 赛博朋克霓虹风</span>
-            </span>
-            <span class="cby_nav_arrow">→</span>
-          </a>
-        </li>
-        <li class="cby_nav_item">
-          <a class="cby_nav_link" href="作业/iconfont-3.html">
-            <span class="cby_nav_info">
-              <span class="cby_nav_title">纹样馆掌上首页（字体图标版）</span>
-              <span class="cby_nav_desc">作业 · 青绿色新中式风 · 底部导航</span>
             </span>
             <span class="cby_nav_arrow">→</span>
           </a>
@@ -295,15 +415,6 @@
             <span class="cby_nav_info">
               <span class="cby_nav_title">JS 函数</span>
               <span class="cby_nav_desc">作业 · 函数定义与调用练习</span>
-            </span>
-            <span class="cby_nav_arrow">→</span>
-          </a>
-        </li>
-        <li class="cby_nav_item">
-          <a class="cby_nav_link" href="tab-news.html">
-            <span class="cby_nav_info">
-              <span class="cby_nav_title">新闻选项卡</span>
-              <span class="cby_nav_desc">可复用 Tab 组件 · 外部 JS</span>
             </span>
             <span class="cby_nav_arrow">→</span>
           </a>
@@ -371,10 +482,24 @@
             <span class="cby_nav_arrow">→</span>
           </a>
         </li>
+        <li class="cby_nav_item">
+          <a class="cby_nav_link" href="cby_prompt_log.html">
+            <span class="cby_nav_info">
+              <span class="cby_nav_title">提示词日志</span>
+              <span class="cby_nav_desc">汇总 D:\WEB前端设计 下全部提示词记录 · 按时间倒序</span>
+            </span>
+            <span class="cby_nav_arrow">→</span>
+          </a>
+        </li>
       </ul>
+
+      <div class="cby_nav_more">
+        <span class="cby_nav_more__mark">＋</span>
+        <span class="cby_nav_more__text">更多课堂实践正在整理中，新的页面将在这里持续加入。</span>
+      </div>
     </nav>
 
-    <footer class="cby_footer">© MMXXVI · Designed with Care</footer>
+    <footer class="cby_footer">© MMXXVI · 曹炳宇 CBY · Designed with Care</footer>
   </main>
 </body>
 </html>
