@@ -54,7 +54,8 @@
       <main class="cby_admin_main">
 
         <div class="cby_admin_demo_tip" id="cby_admin_demo_tip" hidden>
-          当前展示的是静态数据快照（未连接本地后端），仅可查看；添加与删除需要先启动本地服务 <code>node backend/server.js</code>。
+          当前为浏览器本地演示数据（未连接本地后端），可正常增删；改动仅保存在本机浏览器，不会写入 MySQL 数据库。
+          <button class="cby_admin_btn cby_admin_btn--plain" id="cby_admin_demo_reset" type="button">重置演示数据</button>
         </div>
 
         <!-- 面板1：数据概览 -->

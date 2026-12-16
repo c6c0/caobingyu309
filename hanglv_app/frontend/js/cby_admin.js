@@ -184,6 +184,7 @@ document.addEventListener('DOMContentLoaded', function () {
   /* ---------- 静态演示兜底：无本地后端时读取数据快照 ---------- */
   var cby_admin_demo = null;
   var cby_admin_is_demo = false;
+  var CBY_DEMO_STORE_KEY = 'cby_admin_demo_store_v1';
 
   function cby_admin_show_demo_tip() {
     if (cby_admin_is_demo) return;
@@ -200,10 +201,99 @@ document.addEventListener('DOMContentLoaded', function () {
     return 'users';
   }
 
+  function cby_admin_type_key(type) {
+    if (type === 'flight') return 'flights';
+    if (type === 'train') return 'trains';
+    if (type === 'order') return 'orders';
+    return 'users';
+  }
+
   function cby_admin_load_demo() {
     if (cby_admin_demo) return Promise.resolve(cby_admin_demo);
-    cby_admin_demo = window.CBY_ADMIN_DEMO || null;
-    return cby_admin_demo ? Promise.resolve(cby_admin_demo) : Promise.reject(new Error('静态数据未加载'));
+    var cby_src = window.CBY_ADMIN_DEMO || null;
+    if (!cby_src) return Promise.reject(new Error('静态数据未加载'));
+    cby_admin_demo = JSON.parse(JSON.stringify(cby_src));
+    /* 合并浏览器本地已保存的增删结果 */
+    try {
+      var cby_saved = JSON.parse(localStorage.getItem(CBY_DEMO_STORE_KEY) || 'null');
+      if (cby_saved) {
+        ['flights', 'trains', 'orders', 'users'].forEach(function (cby_key) {
+          if (cby_saved[cby_key] && cby_admin_demo[cby_key]) {
+            cby_admin_demo[cby_key] = cby_saved[cby_key];
+          }
+        });
+      }
+    } catch (cby_err) {
+      console.warn('[cby_admin] 本地演示数据解析失败', cby_err);
+    }
+    return Promise.resolve(cby_admin_demo);
+  }
+
+  /* 把增删结果写入浏览器本地存储 */
+  function cby_admin_demo_save() {
+    if (!cby_admin_demo) return;
+    var cby_data = {};
+    ['flights', 'trains', 'orders', 'users'].forEach(function (cby_key) {
+      if (cby_admin_demo[cby_key]) {
+        cby_data[cby_key] = { list: cby_admin_demo[cby_key].list, total: cby_admin_demo[cby_key].total };
+      }
+    });
+    try {
+      localStorage.setItem(CBY_DEMO_STORE_KEY, JSON.stringify(cby_data));
+    } catch (cby_err) {
+      console.warn('[cby_admin] 本地演示数据保存失败', cby_err);
+    }
+  }
+
+  /* 统计口径随本地增删实时刷新 */
+  function cby_admin_demo_refresh_summary() {
+    if (!cby_admin_demo || !cby_admin_demo.dashboard || !cby_admin_demo.dashboard.summary) return;
+    var summary = cby_admin_demo.dashboard.summary;
+    var orders = (cby_admin_demo.orders || {}).list || [];
+    summary.user_total = ((cby_admin_demo.users || {}).list || []).length;
+    summary.flight_total = ((cby_admin_demo.flights || {}).list || []).length;
+    summary.order_total = orders.length;
+    summary.order_revenue = orders.filter(function (o) {
+      return o.cby_status === '已支付' || o.cby_status === '已完成';
+    }).reduce(function (sum, o) {
+      return sum + Number(o.cby_amount || 0);
+    }, 0);
+  }
+
+  function cby_admin_demo_add(type, body) {
+    if (!cby_admin_demo) return { code: 1, msg: '演示数据尚未加载，请刷新页面', data: null };
+    var bucket = cby_admin_demo[cby_admin_type_key(type)];
+    if (!bucket || !bucket.list) return { code: 1, msg: '演示数据缺失', data: null };
+
+    var maxId = bucket.list.reduce(function (max, row) {
+      return Math.max(max, Number(row.cby_id) || 0);
+    }, 0);
+    var record = Object.assign({ cby_id: maxId + 1 }, body);
+    if (!record.cby_created_at) {
+      record.cby_created_at = new Date().toISOString().slice(0, 19).replace('T', ' ');
+    }
+    if (type === 'order' && record.cby_order_no === undefined) {
+      record.cby_order_no = 'DEMO' + String(Date.now()).slice(-6);
+    }
+    bucket.list.unshift(record);
+    bucket.total = bucket.list.length;
+    cby_admin_demo_save();
+    return { code: 0, msg: '已添加到浏览器本地演示数据', data: record };
+  }
+
+  function cby_admin_demo_delete(type, id) {
+    if (!cby_admin_demo) return { code: 1, msg: '演示数据尚未加载，请刷新页面', data: null };
+    var bucket = cby_admin_demo[cby_admin_type_key(type)];
+    if (!bucket || !bucket.list) return { code: 1, msg: '演示数据缺失', data: null };
+
+    var before = bucket.list.length;
+    bucket.list = bucket.list.filter(function (row) {
+      return String(row.cby_id) !== String(id);
+    });
+    bucket.total = bucket.list.length;
+    if (bucket.list.length === before) return { code: 1, msg: '记录不存在', data: null };
+    cby_admin_demo_save();
+    return { code: 0, msg: '已从浏览器本地演示数据删除', data: { cby_id: id } };
   }
 
   function cby_admin_api(path) {
@@ -213,6 +303,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!demo || !demo[cby_key]) throw err;
         console.warn('[cby_admin] 接口不可用，改用静态快照：', cby_key);
         cby_admin_show_demo_tip();
+        if (cby_key === 'dashboard') cby_admin_demo_refresh_summary();
         return { code: 0, msg: '静态演示数据', data: demo[cby_key] };
       });
     });
@@ -440,7 +531,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function cby_submit_modal() {
     if (!cby_current_type) return;
-    if (cby_admin_is_demo) { cby_toast('静态演示数据仅支持查看，请启动本地后端后再添加'); return; }
     var config = CBY_FORMS[cby_current_type];
     var body = {};
     var valid = true;
@@ -470,6 +560,20 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     var url = '/api/' + (cby_current_type === 'flight' ? 'flights' : cby_current_type === 'train' ? 'trains' : cby_current_type === 'order' ? 'orders' : 'users');
+
+    /* 静态演示环境：写入浏览器本地数据 */
+    if (cby_admin_is_demo) {
+      var demo_res = cby_admin_demo_add(cby_current_type, body);
+      console.log('[cby_admin] 本地演示添加：', demo_res);
+      cby_toast(demo_res.msg);
+      if (demo_res.code === 0) {
+        cby_close_modal();
+        cby_reload_current();
+        cby_load_dashboard();
+      }
+      return;
+    }
+
     cby_post(url, body).then(function (json) {
       console.log('[cby_admin] 添加结果：', json);
       if (json.code === 0) {
@@ -500,11 +604,22 @@ document.addEventListener('DOMContentLoaded', function () {
   document.addEventListener('click', function (e) {
     var btn = e.target.closest('.cby_btn_del');
     if (!btn) return;
-    if (cby_admin_is_demo) { cby_toast('静态演示数据仅支持查看，请启动本地后端后再删除'); return; }
     var type = btn.getAttribute('data-type');
     var id = btn.getAttribute('data-id');
     var nameMap = { flight: '航班', train: '火车', order: '订单', user: '用户' };
     if (!confirm('确定要删除该' + nameMap[type] + '吗？')) return;
+
+    /* 静态演示环境：从浏览器本地数据删除 */
+    if (cby_admin_is_demo) {
+      var demo_res = cby_admin_demo_delete(type, id);
+      console.log('[cby_admin] 本地演示删除：', demo_res);
+      cby_toast(demo_res.msg);
+      if (demo_res.code === 0) {
+        cby_reload_current();
+        cby_load_dashboard();
+      }
+      return;
+    }
 
     var url = '/api/' + (type === 'flight' ? 'flights' : type === 'train' ? 'trains' : type === 'order' ? 'orders' : 'users') + '/' + id;
     cby_delete(url).then(function (json) {
@@ -525,7 +640,6 @@ document.addEventListener('DOMContentLoaded', function () {
   /* ---------- 事件绑定 ---------- */
   document.querySelectorAll('.cby_admin_btn--add').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      if (cby_admin_is_demo) { cby_toast('静态演示数据仅支持查看，请启动本地后端后再添加'); return; }
       cby_open_modal(btn.getAttribute('data-type'));
     });
   });
@@ -539,6 +653,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
   document.getElementById('cby_dash_refresh').addEventListener('click', cby_load_dashboard);
   document.getElementById('cby_dash_days').addEventListener('change', cby_load_dashboard);
+
+  /* 重置浏览器本地演示数据 */
+  var cby_demo_reset_btn = document.getElementById('cby_admin_demo_reset');
+  if (cby_demo_reset_btn) {
+    cby_demo_reset_btn.addEventListener('click', function () {
+      if (!confirm('确定要还原为初始演示数据吗？本机浏览器的增删记录将被清除。')) return;
+      try { localStorage.removeItem(CBY_DEMO_STORE_KEY); } catch (cby_err) {}
+      cby_admin_demo = null;
+      cby_toast('已还原初始演示数据');
+      cby_reload_current();
+      cby_load_dashboard();
+    });
+  }
 
   cby_load_dashboard();
 });
